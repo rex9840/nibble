@@ -123,3 +123,18 @@ GitHub stars, licences and READMEs checked 2026-12-24. None of these apps was in
 
 Ideas only unless the licence is kept: copying GPL-3.0 code would make Nibble GPL-3.0.
 Do not copy sprites from any of them; artwork can carry different rights from code.
+
+## Looks: what people find cute (read 2026-12-24)
+
+None of these tested a pixel-art pet, so each is a hint for design, not proof.
+
+| Study | What was tested | Finding | Used in Nibble |
+|---|---|---|---|
+| [Mascot design](https://pmc.ncbi.nlm.nih.gov/articles/PMC13422462/) | 290 young Chinese adults; eye tracking and liking | Animal mascots, large eyes and a 1:2 head-to-body ratio did best; 1:2 beat the more extreme 1:1.5 | Large eyes, creature rather than human. The ratio is untested here: Nibble has no separate head |
+| [Eye size](https://pmc.ncbi.nlm.nih.gov/articles/PMC8786738/) | 24 people, edited face photos | Small eyes were less cute; enlarging by 15% was not reliably better; positive expressions were cuter | Keep eyes big, not bigger; smile by default |
+| [Face and body](https://pmc.ncbi.nlm.nih.gov/articles/PMC10813407/) | 60 women, composite photos | The face mattered more than body proportions | Effort goes into the face |
+| [Curved shapes](https://pmc.ncbi.nlm.nih.gov/articles/PMC7953868/) | 160 students, abstract shapes (liking, not cuteness) | Curved beat angular; simpler beat complex | Scalloped shell, round spots and nubs |
+| [Kawaii colour](https://www.jstage.jst.go.jp/article/jjske2008/8/3/8_535/_article) (in Japanese) | 24 people in their 20s, 3D ring objects | Brighter colours were picked more than darker ones, more so than saturated ones; purple was picked most, then yellow | Light lavender shell and spots, cream-yellow body |
+
+The baby-schema idea that low-set eyes look younger is cited as background in
+these papers, not tested by them. We moved the eyes one pixel down.

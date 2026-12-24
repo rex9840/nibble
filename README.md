@@ -1,5 +1,7 @@
 # Nibble
 
+<img src="packaging/nibble.png" width="128" alt="Nibble, an egg hatchling in its shell">
+
 A pixel desktop pet that lives a whole life and reminds you to take breaks.
 Written in Go with [Ebitengine](https://ebitengine.org).
 
@@ -28,7 +30,8 @@ Tested on Pop!_OS GNOME with X11. CI is set up to build for Windows and macOS, b
 | Break | It chimes, gets a treat and strolls |
 | **snooze** | 5 more quiet minutes, no penalty |
 | **fetch** | Click along the bottom of the screen to throw a ball; hold longer to throw hard and it comes round the other side; three catches end it |
-| **options** | sound, moods, harsh, plain |
+| Focus sessions | 1 earns a bow, 5 a cap, 15 a crown |
+| **options** | sound, moods, harsh, plain, hat, rename (type up to 10 characters, Enter) |
 | **moods** off | It never looks sad or sick and never asks for anything |
 | **harsh** on | Lets neglect end its life. Off by default |
 | **plain** on | No pet, only a small timer. Click it to start or stop |
@@ -37,6 +40,10 @@ Flags: `-focus 25` and `-break 5` (minutes), `-fast` (a whole life in 10 minutes
 `-clickthrough` (clicks pass through, focus and breaks repeat on their own; stop it with `pkill nibble`).
 
 A pet lives about 7 real days: egg, baby, child, teen, adult, elder.
+
+![Egg, baby, child, teen, the adult forms lumen, moss and grump, and an elder](packaging/stages.png)
+
+The adult form depends on average food, joy and tidiness until then: 70 or more gives lumen, 40 to 69 moss, less gives grump.
 The save file is `~/.config/nibble/save.json`. Nothing is sent anywhere.
 
 ## Make your own creature

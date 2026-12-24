@@ -4,6 +4,7 @@ package pet
 import (
 	"fmt"
 	"math"
+	"strings"
 )
 
 const (
@@ -24,6 +25,7 @@ type Entry struct {
 }
 
 type Pet struct {
+	Name                                 string // chosen by the player
 	Age                                  float64
 	Food, Happy, Energy, Clean, Health   float64
 	Stage                                int
@@ -33,6 +35,7 @@ type Pet struct {
 	FoodSum, HappySum, CleanSum, Samples float64 // care history
 	Meals, Games, Sessions               int
 	Harsh                                bool // neglect can end a life; off by default
+	NoHat                                bool
 	Mute, NoMoods, Plain                 bool // player settings
 	Focusing                             bool `json:"-"` // needs pause while the player works
 	Log                                  []Entry
@@ -43,6 +46,44 @@ func New(generation int, trait string) *Pet {
 	p := &Pet{Food: 80, Happy: 80, Energy: 100, Clean: 100, Health: 100, Generation: generation, Trait: trait}
 	p.note("A speckled egg appeared (generation %d).", generation)
 	return p
+}
+
+// MaxName keeps the menu title on one line.
+const MaxName = 10
+
+// CleanName keeps the characters the built-in font can draw, up to MaxName.
+func CleanName(s string) string {
+	out := []rune{}
+	for _, r := range s {
+		if r >= ' ' && r <= '~' && len(out) < MaxName {
+			out = append(out, r)
+		}
+	}
+	return string(out)
+}
+
+// Called is the pet's name, or Nibble if it has none.
+func (p *Pet) Called() string {
+	if n := strings.TrimSpace(CleanName(p.Name)); n != "" {
+		return n
+	}
+	return "Nibble"
+}
+
+// hats are earned by finished focus sessions; they are never taken away.
+var hats = []struct {
+	sessions int
+	name     string
+}{{15, "crown"}, {5, "cap"}, {1, "bow"}}
+
+// Hat is the newest hat earned, unless the player turned hats off.
+func (p *Pet) Hat() string {
+	for _, h := range hats {
+		if !p.NoHat && p.Sessions >= h.sessions {
+			return h.name
+		}
+	}
+	return ""
 }
 
 func (p *Pet) StageName() string { return Stages[p.Stage].Name }
@@ -136,9 +177,9 @@ func (p *Pet) tick(s float64, away bool) {
 	p.Samples += h
 
 	if p.Health <= 0 {
-		p.die("Nibble faded away, too poorly to go on.")
+		p.die(p.Called() + " faded away, too poorly to go on.")
 	} else if p.Age >= Lifespan {
-		p.die("After a full life, Nibble drifted off among the stars.")
+		p.die("After a full life, " + p.Called() + " drifted off among the stars.")
 	}
 }
 
@@ -152,7 +193,7 @@ func (p *Pet) grow() {
 		p.Stage++
 		switch p.StageName() {
 		case "baby":
-			p.note("Hatched! Hello, Nibble.")
+			p.note("Hatched! Hello, %s.", p.Called())
 		case "adult":
 			switch c := p.Care(); {
 			case c >= 70:
@@ -162,7 +203,7 @@ func (p *Pet) grow() {
 			default:
 				p.Form = "grump"
 			}
-			p.note("Grew up into a %s Nibble.", p.Form)
+			p.note("%s grew up: a %s one.", p.Called(), p.Form)
 		default:
 			p.note("Now a %s.", p.StageName())
 		}
@@ -175,6 +216,11 @@ func (p *Pet) Reward() {
 		return
 	}
 	p.Sessions++
+	for _, h := range hats {
+		if p.Sessions == h.sessions {
+			p.note("Earned a %s!", h.name)
+		}
+	}
 	p.Asleep = false
 	p.Food, p.Happy, p.Clean = clamp(p.Food+35), clamp(p.Happy+30), clamp(p.Clean+20)
 	p.note("Focus session %d done. Treat time!", p.Sessions)

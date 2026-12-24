@@ -2,8 +2,10 @@ package main
 
 import (
 	"fmt"
+	"github.com/hajimehoshi/ebiten/v2/inpututil"
 	"image"
 	"image/color"
+	"nibble/pet"
 	"strings"
 	"time"
 
@@ -84,7 +86,7 @@ func card(s *ebiten.Image, x, y, w, h int, border, fill color.RGBA) {
 func (g *game) drawMenu(s *ebiten.Image) {
 	p := g.p
 	card(s, 2, menuTop, openW-4, menuH-2, lilac, night)
-	title := fmt.Sprintf("Nibble the %s", p.StageName())
+	title := fmt.Sprintf("%s the %s", p.Called(), p.StageName())
 	if g.focus.phase == "focus" { // counts up: less stressful than a countdown
 		title = fmt.Sprintf("focused %d min", int(time.Since(g.focus.start).Minutes()))
 	}
@@ -167,6 +169,9 @@ func (g *game) drawBubble(s *ebiten.Image) {
 	case p.Happy < 30:
 		say = "play with me"
 	}
+	if g.frame < g.saidUntil {
+		say = g.said
+	}
 	if say == "" {
 		return
 	}
@@ -175,6 +180,32 @@ func (g *game) drawBubble(s *ebiten.Image) {
 	card(s, x, y, w, 19, night, paper)
 	box(s, g.w/2-3, y+19, 6, 2, night)
 	write(s, say, x+7, y+3, night)
+}
+
+// updateName takes typing: Enter keeps the name, Esc or a click drops it.
+func (g *game) updateName() {
+	g.typed = pet.CleanName(string(ebiten.AppendInputChars([]rune(g.typed))))
+	// Backspace repeats when held.
+	if d := inpututil.KeyPressDuration(ebiten.KeyBackspace); g.typed != "" && (d == 1 || d > 30 && d%4 == 0) {
+		g.typed = g.typed[:len(g.typed)-1]
+	}
+	switch {
+	case inpututil.IsKeyJustPressed(ebiten.KeyEnter) || inpututil.IsKeyJustPressed(ebiten.KeyNumpadEnter):
+		g.p.Name = strings.TrimSpace(g.typed)
+		g.save()
+		g.panel = ""
+	case inpututil.IsKeyJustPressed(ebiten.KeyEscape),
+		inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft),
+		inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonRight):
+		g.panel = ""
+	}
+}
+
+func (g *game) drawName(s *ebiten.Image) {
+	card(s, 0, menuTop, openW, 62, lilac, night)
+	write(s, "new name:", pad, menuTop+4, sunny)
+	write(s, g.typed+"_", pad, menuTop+22, paper)
+	write(s, "enter ok, esc no", pad, menuTop+42, lilac)
 }
 
 // drawPlain is the whole window in plain-timer mode: no pet.

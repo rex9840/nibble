@@ -44,7 +44,7 @@ type game struct {
 	sound      *audio.Context
 	last       time.Time
 	frame      int
-	panel      string // "", "menu", "options", "diary"
+	panel      string // "", "menu", "options", "diary", "name"
 	fetch      *fetch
 	ghost      bool // click-through: focus and break repeat by themselves
 	w, h       int
@@ -57,6 +57,10 @@ type game struct {
 	action     string // eat, play
 	actionEnd  int
 	happyUntil int
+	landUntil  int    // squash after a drop
+	typed      string // the name being typed
+	said       string // why the last action was refused
+	saidUntil  int
 	logged     int
 }
 
@@ -100,7 +104,7 @@ func onOff(label string, on bool) string {
 
 func (g *game) items() []string {
 	if g.panel == "options" {
-		return []string{onOff("sound", !g.p.Mute), onOff("moods", !g.p.NoMoods), onOff("harsh", g.p.Harsh), onOff("plain", g.p.Plain), "back"}
+		return []string{onOff("sound", !g.p.Mute), onOff("moods", !g.p.NoMoods), onOff("harsh", g.p.Harsh), onOff("plain", g.p.Plain), onOff("hat", !g.p.NoHat), "rename", "back"}
 	}
 	focus := "focus"
 	switch g.focus.phase {
@@ -131,6 +135,9 @@ func (g *game) choose(item string) bool {
 	case "diary", "options":
 		g.panel = name
 		return false
+	case "rename":
+		g.panel, g.typed = "name", g.p.Name
+		return false
 	case "back":
 		g.panel = "menu"
 		return false
@@ -140,6 +147,8 @@ func (g *game) choose(item string) bool {
 		g.p.NoMoods = !g.p.NoMoods
 	case "harsh":
 		g.p.Harsh = !g.p.Harsh
+	case "hat":
+		g.p.NoHat = !g.p.NoHat
 	case "plain":
 		g.p.Plain = !g.p.Plain
 		g.action = ""
@@ -163,7 +172,7 @@ func (g *game) act(item string) {
 	case "new egg":
 		old := g.p
 		g.p, g.logged = pet.New(old.Generation+1, old.Heir()), 0
-		g.p.Mute, g.p.NoMoods, g.p.Harsh, g.p.Plain = old.Mute, old.NoMoods, old.Harsh, old.Plain
+		g.p.Mute, g.p.NoMoods, g.p.Harsh, g.p.Plain, g.p.NoHat = old.Mute, old.NoMoods, old.Harsh, old.Plain, old.NoHat
 	default:
 		do := item
 		switch item {
@@ -173,6 +182,7 @@ func (g *game) act(item string) {
 			do = "play"
 		}
 		if !g.p.Do(do) {
+			g.said, g.saidUntil = refusal(g.p, do), g.frame+180
 			g.beep(180)
 			return
 		}
@@ -248,6 +258,11 @@ func (g *game) Update() error {
 		return nil
 	}
 
+	if g.panel == "name" {
+		g.updateName()
+		return nil
+	}
+
 	x, y := ebiten.CursorPosition()
 	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonRight) {
 		if g.panel == "" {
@@ -304,6 +319,9 @@ func (g *game) Update() error {
 	case g.panel == "" && !g.p.Plain && wy < ground: // dropped: fall to the floor
 		g.fall++
 		ebiten.SetWindowPosition(wx, min(ground, wy+g.fall))
+		if wy+g.fall >= ground {
+			g.landUntil = g.frame + 15
+		}
 	case g.strolling() && g.frame%3 == 0:
 		g.fall = 0
 		if wx <= 0 {
@@ -369,8 +387,52 @@ func (g *game) picture() *image.RGBA {
 		}
 		return g.skin.frame(p.StageName(), name, tick)
 	}
+	gaze := 0
+	switch {
+	case g.dragging && g.moved:
+		action, tick = "held", g.frame
+	case g.frame < g.landUntil:
+		action = "land"
+	case g.focus.phase == "focus" || g.fetch != nil || p.Stage == 0 || p.Asleep || p.Dead:
+	case g.focus.phase == "break": // watch the mouse
+		x, _ := ebiten.CursorPosition()
+		gaze = watch(x, g.w)
+	case action == "" && g.panel == "" && mood != "sick" && mood != "sad":
+		action, gaze = idle(g.frame)
+	}
 	return art.Draw(art.Look{Stage: p.StageName(), Form: p.Form, Mood: mood, Frame: tick,
-		Dirty: !p.Dead && p.Clean < 40, Action: action})
+		Dirty: !p.Dead && p.Clean < 40, Action: action, Gaze: gaze, Hat: p.Hat()})
+}
+
+// idle is the small move of the moment: every 8 seconds a yawn or a look
+// around, then a rest.
+func idle(frame int) (action string, gaze int) {
+	t := frame % 480
+	switch frame / 480 % 3 {
+	case 1:
+		if t < 70 {
+			return "yawn", 0
+		}
+	case 2:
+		if t < 50 {
+			return "", -1
+		}
+		if t < 100 {
+			return "", 1
+		}
+	}
+	return "", 0
+}
+
+// watch turns the eyes towards a mouse at x, for a window w wide.
+func watch(x, w int) int {
+	switch {
+	case x < w/2-petW/2:
+		return -1
+	case x > w/2+petW/2:
+		return 1
+	}
+	return 0
 }
 
 func (g *game) Draw(screen *ebiten.Image) {
@@ -394,6 +456,8 @@ func (g *game) Draw(screen *ebiten.Image) {
 	g.drawHearts(screen)
 
 	switch g.panel {
+	case "name":
+		g.drawName(screen)
 	case "menu", "options":
 		g.drawMenu(screen)
 	case "diary":
@@ -404,6 +468,21 @@ func (g *game) Draw(screen *ebiten.Image) {
 }
 
 func (g *game) Layout(int, int) (int, int) { return g.w, g.h }
+
+// refusal says why the pet would not do something.
+func refusal(p *pet.Pet, do string) string {
+	switch {
+	case p.Stage == 0:
+		return "still an egg"
+	case p.Asleep:
+		return "zzz..."
+	case do == "play":
+		return "too tired"
+	case do == "feed":
+		return "too full"
+	}
+	return "no thanks"
+}
 
 // single stops a second Nibble from overwriting the same save.
 func single(sock string) (net.Listener, error) {
@@ -480,7 +559,7 @@ func main() {
 
 	g.ghost = *ghost
 	ebiten.SetWindowMousePassthrough(g.ghost)
-	ebiten.SetWindowIcon([]image.Image{iconImage()})
+	ebiten.SetWindowIcon([]image.Image{iconImage(128)})
 	ebiten.SetWindowTitle("Nibble")
 	ebiten.SetWindowSize(g.w, g.h)
 	ebiten.SetWindowDecorated(false)

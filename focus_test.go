@@ -6,6 +6,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"nibble/pet"
 	"time"
 )
 
@@ -111,5 +113,32 @@ func TestHardThrowGoesRound(t *testing.T) {
 	}
 	if x := around(-10, w); x != w-10 {
 		t.Fatalf("around(-10) = %v", x)
+	}
+}
+
+func TestRefusalSaysWhy(t *testing.T) {
+	p := &pet.Pet{Stage: 1, Energy: 8}
+	if p.Do("play") || refusal(p, "play") != "too tired" {
+		t.Fatal("a tired pet should say so")
+	}
+}
+
+func TestIdleWatchAndHats(t *testing.T) {
+	if a, _ := idle(480); a != "yawn" {
+		t.Fatal("no yawn")
+	}
+	if _, g := idle(960); g != -1 {
+		t.Fatal("no look around")
+	}
+	if watch(0, 112) != -1 || watch(56, 112) != 0 || watch(500, 112) != 1 {
+		t.Fatal("watch")
+	}
+	p := &pet.Pet{Sessions: 5}
+	if p.Hat() != "cap" {
+		t.Fatal(p.Hat())
+	}
+	p.NoHat = true
+	if p.Hat() != "" {
+		t.Fatal("hat off")
 	}
 }

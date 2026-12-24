@@ -64,3 +64,14 @@ func TestEggIgnoresActions(t *testing.T) {
 		t.Fatal("egg ate")
 	}
 }
+
+func TestName(t *testing.T) {
+	p := New(0, "")
+	if p.Called() != "Nibble" {
+		t.Fatal(p.Called())
+	}
+	p.Name = "Momo\n\u00e9 the very long"
+	if got := p.Called(); got != "Momo the v" {
+		t.Fatalf("%q", got)
+	}
+}
