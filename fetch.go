@@ -14,19 +14,28 @@ const (
 	run        = 6 // pet speed while chasing, px per tick
 )
 
-// fetch is a ball game in a screen-wide strip. Positions are x in the strip;
-// ball height is measured up from the floor.
+// fetch is a ball game in a screen-wide strip whose ends join up, as in Snake.
+// x positions keep counting past the ends, so the pet follows the ball the same
+// way round; around() gives the place on screen. Height is up from the floor.
 type fetch struct {
 	pet, ball, height, vx, vy float64
 	flying, out               bool // out: a ball is waiting to be caught
 	caught, idle              int
+	charge                    int // ticks the button has been held
 }
 
-// throw sends the ball from the pet towards x.
-func (f *fetch) throw(x float64) {
+// around puts x back on a screen w wide.
+func around(x, w float64) float64 { return x - w*math.Floor(x/w) }
+
+// power is 0 for a tap and 1 after holding for about a second.
+func power(ticks int) float64 { return max(0, min(1, float64(ticks-12)/60)) }
+
+// throw sends the ball from the pet towards x. A hard throw goes extra px
+// further the same way.
+func (f *fetch) throw(x, extra float64) {
 	const air = 60 // ticks until the first bounce
 	f.ball, f.height, f.vy = f.pet, 40, 4
-	f.vx = (x - f.pet) / air
+	f.vx = (x - f.pet + math.Copysign(extra, x-f.pet)) / air
 	f.flying, f.out, f.idle = true, true, 0
 }
 
@@ -69,7 +78,7 @@ func (g *game) startFetch() {
 func (g *game) endFetch() {
 	_, y := ebiten.WindowPosition()
 	mw, _ := ebiten.Monitor().Size()
-	x := max(0, min(mw-smallW, int(g.fetch.pet)-smallW/2))
+	x := max(0, min(mw-smallW, int(around(g.fetch.pet, float64(g.w)))-smallW/2))
 	g.fetch, g.w, g.h = nil, smallW, smallH
 	ebiten.SetWindowSize(g.w, g.h)
 	ebiten.SetWindowPosition(x, y)
@@ -77,9 +86,17 @@ func (g *game) endFetch() {
 
 func (g *game) updateFetch() {
 	f := g.fetch
-	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) && !f.out {
+	switch {
+	case inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) && !f.out:
+		f.pet = around(f.pet, float64(g.w))
+		f.charge = 1
+	case f.charge > 0 && ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft):
+		f.charge++
+		f.idle = 0
+	case f.charge > 0: // let go: throw
 		x, _ := ebiten.CursorPosition()
-		f.throw(float64(max(petW/2, min(g.w-petW/2, x))))
+		f.throw(float64(max(petW/2, min(g.w-petW/2, x))), power(f.charge)*float64(g.w))
+		f.charge = 0
 		g.beep(660)
 	}
 	if f.step() {
@@ -95,18 +112,27 @@ func (g *game) drawFetch(screen *ebiten.Image) {
 	f := g.fetch
 	img := ebiten.NewImageFromImage(g.picture())
 	defer img.Deallocate()
-	op := &ebiten.DrawImageOptions{}
 	k := float64(petW) / float64(img.Bounds().Dx())
-	op.GeoM.Scale(k, k)
-	op.GeoM.Translate(f.pet-petW/2, float64(g.h-petW))
-	screen.DrawImage(img, op)
-	if f.out {
-		x, y := int(f.ball), g.h-ballRadius*2-int(f.height)
-		card(screen, x-ballRadius, y, ballRadius*2, ballRadius*2, night, rosy)
-	} else if !f.over() {
-		say := "click to throw, right-click to stop"
+	sw := float64(g.w)
+	pet, ball := around(f.pet, sw), around(f.ball, sw)
+	for _, shift := range []float64{-sw, 0, sw} { // half on each end while crossing
+		op := &ebiten.DrawImageOptions{}
+		op.GeoM.Scale(k, k)
+		op.GeoM.Translate(pet+shift-petW/2, float64(g.h-petW))
+		screen.DrawImage(img, op)
+		if f.out {
+			x, y := int(ball+shift), g.h-ballRadius*2-int(f.height)
+			card(screen, x-ballRadius, y, ballRadius*2, ballRadius*2, night, rosy)
+		}
+	}
+	if f.charge > 0 { // power bar
+		x := int(pet) - 30
+		card(screen, x, 4, 60, 10, night, paper)
+		box(screen, x+2, 6, int(56*power(f.charge)), 6, rosy)
+	} else if !f.out && !f.over() {
+		say := "click to throw, hold to throw hard"
 		w := len(say)*7 + 14
-		x := max(0, min(g.w-w, int(f.pet)-w/2))
+		x := max(0, min(g.w-w, int(pet)-w/2))
 		card(screen, x, 0, w, 19, night, paper)
 		write(screen, say, x+7, 3, night)
 	}

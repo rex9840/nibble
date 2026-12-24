@@ -480,6 +480,7 @@ func main() {
 
 	g.ghost = *ghost
 	ebiten.SetWindowMousePassthrough(g.ghost)
+	ebiten.SetWindowIcon([]image.Image{iconImage()})
 	ebiten.SetWindowTitle("Nibble")
 	ebiten.SetWindowSize(g.w, g.h)
 	ebiten.SetWindowDecorated(false)
@@ -487,7 +488,7 @@ func main() {
 	ebiten.SetRunnableOnUnfocused(true)
 	width, height := ebiten.Monitor().Size()
 	ebiten.SetWindowPosition(width-openW-40, height-g.h-floor)
-	if err := ebiten.RunGameWithOptions(g, &ebiten.RunGameOptions{ScreenTransparent: true, InitUnfocused: true}); err != nil {
+	if err := ebiten.RunGameWithOptions(g, &ebiten.RunGameOptions{X11ClassName: "Nibble", X11InstanceName: "nibble", ScreenTransparent: true, InitUnfocused: true}); err != nil {
 		log.Fatal(err)
 	}
 	g.save()

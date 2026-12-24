@@ -27,7 +27,7 @@ Tested on Pop!_OS GNOME with X11. CI is set up to build for Windows and macOS, b
 | **focus** | It sits still and silent while you work, and its needs pause |
 | Break | It chimes, gets a treat and strolls |
 | **snooze** | 5 more quiet minutes, no penalty |
-| **fetch** | Click along the bottom of the screen to throw a ball; three catches end it |
+| **fetch** | Click along the bottom of the screen to throw a ball; hold longer to throw hard and it comes round the other side; three catches end it |
 | **options** | sound, moods, harsh, plain |
 | **moods** off | It never looks sad or sick and never asks for anything |
 | **harsh** on | Lets neglect end its life. Off by default |

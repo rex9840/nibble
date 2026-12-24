@@ -69,7 +69,7 @@ func TestExampleSkin(t *testing.T) {
 func TestFetch(t *testing.T) {
 	f := &fetch{pet: 100}
 	for n := 1; n <= catches; n++ {
-		f.throw(float64(100 + 400*(n%2)))
+		f.throw(float64(100+400*(n%2)), 0)
 		for i := 0; i < 2000 && f.out; i++ {
 			f.step()
 		}
@@ -96,5 +96,20 @@ func TestSingleInstance(t *testing.T) {
 	}()
 	if _, err := single(sock); err == nil {
 		t.Fatal("second instance allowed")
+	}
+}
+
+func TestHardThrowGoesRound(t *testing.T) {
+	const w = 1280
+	f := &fetch{pet: 640}
+	f.throw(900, w)
+	for i := 0; i < 2000 && f.out; i++ {
+		f.step()
+	}
+	if f.caught != 1 || f.pet < w {
+		t.Fatalf("pet should cross the edge and catch: pet=%.0f ball=%.0f", f.pet, f.ball)
+	}
+	if x := around(-10, w); x != w-10 {
+		t.Fatalf("around(-10) = %v", x)
 	}
 }
