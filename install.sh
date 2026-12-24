@@ -58,7 +58,7 @@ Type=Application
 Name=Nibble
 Comment=Pixel desktop pet with a focus timer
 Exec="$bin/nibble"
-Icon=nibble
+Icon=$icon
 StartupWMClass=Nibble
 Categories=Game;Utility;
 DESKTOP
