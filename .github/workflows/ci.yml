@@ -70,9 +70,31 @@ jobs:
           name: ${{ matrix.name }}
           path: ${{ matrix.name }}
 
+  # Built on Linux: Ebitengine needs no cgo on macOS, and hosted Mac runners
+  # often never pick up the job. Nothing here runs the result.
+  macos:
+    runs-on: ubuntu-latest
+    env:
+      CGO_ENABLED: "0"
+      GOOS: darwin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: |
+          for arch in arm64 amd64; do
+            GOARCH=$arch go vet ./...
+            GOARCH=$arch go build -trimpath -ldflags "-s -w" -o out/nibble-macos-$arch .
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nibble-macos
+          path: out/
+
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
+    needs: [build, macos]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -86,26 +108,5 @@ jobs:
           cp packaging/nibble.png packaging/nibble.ico dist/
           cd dist && sha256sum nibble* > SHA256SUMS
       - run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --generate-notes
-        env:
-          GH_TOKEN: ${{ github.token }}
-
-  # Separate and last, so a macOS runner that never starts cannot block a release.
-  macos:
-    needs: release
-    runs-on: macos-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-      - run: go test ./...
-      - run: go build -trimpath -ldflags "-s -w" -o nibble-macos-arm64 .
-      # the app's "update" option needs this file's checksum in the list
-      - run: |
-          gh release download "$GITHUB_REF_NAME" -p SHA256SUMS
-          shasum -a 256 nibble-macos-arm64 >> SHA256SUMS
-          gh release upload "$GITHUB_REF_NAME" nibble-macos-arm64 SHA256SUMS --clobber
         env:
           GH_TOKEN: ${{ github.token }}

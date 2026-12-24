@@ -1,7 +1,7 @@
 #!/bin/sh
-# Install Nibble for the current user on Linux (x86-64). No root needed.
+# Install Nibble for the current user on Linux (x86-64) or macOS. No root needed.
 #   curl -fsSL https://raw.githubusercontent.com/rex9840/nibble/main/install.sh | sh
-# Options: --autostart (also start at login), --uninstall (your pet's save is kept).
+# Options: --autostart (also start at login, Linux only), --uninstall (your pet's save is kept).
 # Inside a copy of the source with Go installed, it builds that copy instead.
 set -eu
 
@@ -24,8 +24,19 @@ main() {
 		*) echo "unknown option: $arg" >&2 && return 1 ;;
 		esac
 	done
-	if [ "$(uname -s)" != Linux ]; then
-		echo "This script is for Linux. See the README for other systems." >&2
+	os=$(uname -s)
+	case "$os-$(uname -m)" in
+	Linux-x86_64) asset=nibble-linux-amd64 extra=nibble.png ;;
+	Darwin-arm64) asset=nibble-macos-arm64 extra="" ;;
+	Darwin-x86_64) asset=nibble-macos-amd64 extra="" ;;
+	*) asset="" extra=nibble.png ;;
+	esac
+	if [ "$os" != Linux ] && [ "$os" != Darwin ]; then
+		echo "This script is for Linux and macOS. See the README for other systems." >&2
+		return 1
+	fi
+	if [ "$os" = Darwin ] && [ -n "$autostart" ]; then
+		echo "--autostart works on Linux only." >&2
 		return 1
 	fi
 
@@ -33,24 +44,32 @@ main() {
 	tmp=$(mktemp -d)
 	trap 'rm -rf "$tmp"' EXIT
 	if [ -z "${NIBBLE_BASE:-}" ] && command -v go >/dev/null && grep -qx 'module nibble' go.mod 2>/dev/null; then
-		go build -o "$tmp/nibble-linux-amd64" .
+		asset=nibble
+		go build -o "$tmp/$asset" .
 		cp packaging/nibble.png "$tmp/"
 	else
-		if [ "$(uname -m)" != x86_64 ]; then
+		if [ -z "$asset" ]; then
 			echo "No download for $(uname -m) yet. Build from source: see the README." >&2
 			return 1
 		fi
 		base="${NIBBLE_BASE:-https://github.com/rex9840/nibble/releases/latest/download}"
-		for f in nibble-linux-amd64 nibble.png SHA256SUMS; do
+		for f in "$asset" $extra SHA256SUMS; do
 			curl -fsSL "$base/$f" -o "$tmp/$f"
 		done
-		for f in nibble-linux-amd64 nibble.png; do
-			(cd "$tmp" && grep " $f\$" SHA256SUMS | sha256sum -c --quiet -)
+		sha="sha256sum"
+		command -v sha256sum >/dev/null || sha="shasum -a 256"
+		for f in "$asset" $extra; do
+			(cd "$tmp" && grep " $f\$" SHA256SUMS | $sha -c - >/dev/null)
 		done
 	fi
 
-	mkdir -p "$bin" "$(dirname "$entry")" "$(dirname "$icon")"
-	install -m 755 "$tmp/nibble-linux-amd64" "$bin/nibble"
+	mkdir -p "$bin"
+	install -m 755 "$tmp/$asset" "$bin/nibble"
+	if [ "$os" = Darwin ]; then
+		echo "Installed $bin/nibble. Start it with: $bin/nibble &"
+		return
+	fi
+	mkdir -p "$(dirname "$entry")" "$(dirname "$icon")"
 	install -m 644 "$tmp/nibble.png" "$icon"
 	cat >"$entry" <<DESKTOP
 [Desktop Entry]

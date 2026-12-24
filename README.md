@@ -32,7 +32,8 @@ To update, right-click Nibble → **options** → **update**, then quit and reop
 Uninstalling keeps the save. Nibble goes online only when you choose **update**, to download from GitHub.
 The Windows program is not signed, so Windows may warn you if you download it by hand.
 
-**macOS:** there is no installer. An Apple silicon binary is added to the releases page when its build succeeds; it is unsigned and untried.
+**macOS** (Apple silicon or Intel): use the Linux line above in Terminal, then run `~/.local/bin/nibble &`.
+The macOS build is unsigned, and nobody has run it yet.
 
 Tested on Pop!_OS GNOME with X11. On Windows and macOS, nobody has played it yet. Wayland is untested.
 
