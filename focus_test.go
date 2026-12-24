@@ -65,3 +65,36 @@ func TestExampleSkin(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestFetch(t *testing.T) {
+	f := &fetch{pet: 100}
+	for n := 1; n <= catches; n++ {
+		f.throw(float64(100 + 400*(n%2)))
+		for i := 0; i < 2000 && f.out; i++ {
+			f.step()
+		}
+		if f.caught != n {
+			t.Fatalf("throw %d not caught: pet=%.0f ball=%.0f", n, f.pet, f.ball)
+		}
+	}
+	if !f.over() {
+		t.Fatal("game should end")
+	}
+}
+
+func TestSingleInstance(t *testing.T) {
+	sock := filepath.Join(t.TempDir(), "s")
+	l, err := single(sock)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer l.Close()
+	go func() {
+		if c, err := l.Accept(); err == nil {
+			c.Close()
+		}
+	}()
+	if _, err := single(sock); err == nil {
+		t.Fatal("second instance allowed")
+	}
+}

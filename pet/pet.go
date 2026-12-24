@@ -33,6 +33,7 @@ type Pet struct {
 	FoodSum, HappySum, CleanSum, Samples float64 // care history
 	Meals, Games, Sessions               int
 	Harsh                                bool // neglect can end a life; off by default
+	Mute, NoMoods, Plain                 bool // player settings
 	Focusing                             bool `json:"-"` // needs pause while the player works
 	Log                                  []Entry
 	LastSeen                             int64 // unix seconds, set by caller

@@ -13,7 +13,9 @@ sudo apt install gcc libc6-dev libgl1-mesa-dev libxcursor-dev libxi-dev \
 go run .
 ```
 
-Tested on Pop!_OS GNOME with X11 only. Wayland, macOS and Windows are untested.
+On Linux, `./install.sh` adds Nibble to your app menu; `./install.sh --autostart` also starts it at login.
+
+Tested on Pop!_OS GNOME with X11. CI is set up to build for Windows and macOS, but nobody has run it there yet. Wayland is untested.
 
 ## Use
 
@@ -25,9 +27,14 @@ Tested on Pop!_OS GNOME with X11 only. Wayland, macOS and Windows are untested.
 | **focus** | It sits still and silent while you work, and its needs pause |
 | Break | It chimes, gets a treat and strolls |
 | **snooze** | 5 more quiet minutes, no penalty |
-| **harsh** | Lets neglect end its life. Off by default |
+| **fetch** | Click along the bottom of the screen to throw a ball; three catches end it |
+| **options** | sound, moods, harsh, plain |
+| **moods** off | It never looks sad or sick and never asks for anything |
+| **harsh** on | Lets neglect end its life. Off by default |
+| **plain** on | No pet, only a small timer. Click it to start or stop |
 
-Flags: `-focus 25` and `-break 5` (minutes), `-fast` (a whole life in 10 minutes, separate save), `-skin folder`.
+Flags: `-focus 25` and `-break 5` (minutes), `-fast` (a whole life in 10 minutes, separate save), `-skin folder`,
+`-clickthrough` (clicks pass through, focus and breaks repeat on their own; stop it with `pkill nibble`).
 
 A pet lives about 7 real days: egg, baby, child, teen, adult, elder.
 The save file is `~/.config/nibble/save.json`. Nothing is sent anywhere.

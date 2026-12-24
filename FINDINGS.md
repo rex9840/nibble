@@ -29,7 +29,7 @@ Can a desktop pet be worth keeping open while you work, instead of a distraction
 | Death is opt-in | Yes: `harsh` is off by default |
 | Reward care clearly | Yes: treat and hearts after a session |
 | Count up, not down | Yes |
-| Plain-timer mode, pet moods off | Not yet |
+| Plain-timer mode, pet moods off | Yes, under `options` |
 
 A focus timer also removes the hardest problem: detecting a good moment to interrupt.
 You choose the moment when you start the session.

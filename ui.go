@@ -88,11 +88,19 @@ func (g *game) drawMenu(s *ebiten.Image) {
 	if g.focus.phase == "focus" { // counts up: less stressful than a countdown
 		title = fmt.Sprintf("focused %d min", int(time.Since(g.focus.start).Minutes()))
 	}
+	if g.panel == "options" {
+		title = "options"
+	}
 	write(s, title, pad, menuTop+4, sunny)
-	day := fmt.Sprintf("d%d", int(p.Age/86400)+1)
-	write(s, day, openW-pad-7*len(day), menuTop+4, lilac)
+	stats := []float64{p.Food, p.Happy, p.Energy, p.Clean, p.Health}
+	if p.Plain {
+		stats = nil
+	} else {
+		day := fmt.Sprintf("d%d", int(p.Age/86400)+1)
+		write(s, day, openW-pad-7*len(day), menuTop+4, lilac)
+	}
 
-	for i, v := range []float64{p.Food, p.Happy, p.Energy, p.Clean, p.Health} {
+	for i, v := range stats {
 		y := menuTop + 19 + i*11
 		write(s, []string{"food", "joy", "rest", "tidy", "hp"}[i], pad, y, paper)
 		fill := sunny
@@ -149,7 +157,7 @@ func (g *game) drawBubble(s *ebiten.Image) {
 	case g.focus.phase == "focus":
 	case g.focus.phase == "break":
 		say = "break time!"
-	case p.Dead || p.Asleep || p.Stage == 0:
+	case p.Dead || p.Asleep || p.Stage == 0 || p.NoMoods:
 	case p.Sick:
 		say = "achoo..."
 	case p.Food < 30:
@@ -167,6 +175,19 @@ func (g *game) drawBubble(s *ebiten.Image) {
 	card(s, x, y, w, 19, night, paper)
 	box(s, g.w/2-3, y+19, 6, 2, night)
 	write(s, say, x+7, y+3, night)
+}
+
+// drawPlain is the whole window in plain-timer mode: no pet.
+func (g *game) drawPlain(s *ebiten.Image) {
+	say := "click: focus"
+	switch g.focus.phase {
+	case "focus":
+		say = fmt.Sprintf("%d min", int(time.Since(g.focus.start).Minutes()))
+	case "break":
+		say = "break time!"
+	}
+	card(s, 0, 0, g.w, g.h, lilac, night)
+	write(s, say, (g.w-7*len(say))/2, 7, paper)
 }
 
 // drawHearts floats three pixel hearts up after a pat or a treat.
