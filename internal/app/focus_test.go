@@ -1,4 +1,4 @@
-package main
+package app
 
 import (
 	"image"
@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"nibble/pet"
+	"nibble/internal/pet"
 	"time"
 )
 
@@ -63,7 +63,7 @@ func TestSkin(t *testing.T) {
 }
 
 func TestExampleSkin(t *testing.T) {
-	if _, err := loadSkin("skins/example"); err != nil {
+	if _, err := loadSkin("../../skins/example"); err != nil {
 		t.Fatal(err)
 	}
 }

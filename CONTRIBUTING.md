@@ -6,14 +6,17 @@ Run `go test ./...` and `go vet ./...` before a pull request.
 
 | Path | What is in it |
 |---|---|
-| `pet/` | Life simulation, no graphics |
-| `art/` | Built-in sprites, drawn in code |
-| `main.go`, `ui.go` | Window, input, menus |
-| `focus.go`, `fetch.go`, `skin.go` | Timer, ball game, custom creatures |
+| `main.go` | Starts the app, nothing else |
+| `internal/pet/` | Life simulation, no graphics |
+| `internal/art/` | Built-in sprites, drawn in code |
+| `internal/app/app.go`, `ui.go` | Window, input, menus |
+| `internal/app/focus.go`, `fetch.go`, `skin.go`, `update.go` | Timer, ball game, custom creatures, updates |
+| `docs/` | Research and findings |
+| `packaging/`, `skins/` | Icons and pictures, example skin |
 
 ## Rules for features
 
-From [FINDINGS.md](FINDINGS.md):
+From [FINDINGS.md](docs/FINDINGS.md):
 
 1. Nothing moves or makes a sound during focus.
 2. No guilt: no pleading, streaks or penalties for leaving.

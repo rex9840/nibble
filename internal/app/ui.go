@@ -1,11 +1,11 @@
-package main
+package app
 
 import (
 	"fmt"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 	"image"
 	"image/color"
-	"nibble/pet"
+	"nibble/internal/pet"
 	"strings"
 	"time"
 

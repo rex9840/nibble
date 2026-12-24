@@ -87,7 +87,7 @@ Without `egg.idle`, the egg uses `idle`. Only share art you have the right to sh
 
 ## Why it behaves this way
 
-[FINDINGS.md](FINDINGS.md) has our conclusions, [RESEARCH.md](RESEARCH.md) the papers behind them.
+[FINDINGS.md](docs/FINDINGS.md) has our conclusions, [RESEARCH.md](docs/RESEARCH.md) the papers behind them.
 
 ## Licence
 

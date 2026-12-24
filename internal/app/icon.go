@@ -1,9 +1,9 @@
-package main
+package app
 
 import (
 	"image"
 
-	"nibble/art"
+	"nibble/internal/art"
 )
 
 // iconImage is the hatchling, cropped so it fills a size x size icon. Windows
