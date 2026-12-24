@@ -13,9 +13,9 @@ jobs:
     strategy:
       matrix:
         include:
-          - { os: ubuntu-latest, name: nibble-linux-amd64 }
-          - { os: windows-latest, name: nibble-windows-amd64.exe }
-          - { os: macos-latest, name: nibble-macos-arm64 }
+          - { os: ubuntu-latest, name: nibble-linux-amd64, ldflags: "-s -w" }
+          - { os: windows-latest, name: nibble-windows-amd64.exe, ldflags: "-s -w -H=windowsgui" }
+          - { os: macos-latest, name: nibble-macos-arm64, ldflags: "-s -w" }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -31,7 +31,41 @@ jobs:
       - if: runner.os != 'Linux'
         run: go test ./...
       - run: go vet ./...
-      - run: go build -trimpath -o ${{ matrix.name }} .
+      - run: go build -trimpath -ldflags "${{ matrix.ldflags }}" -o ${{ matrix.name }} .
+      - name: try the installer
+        if: runner.os == 'Linux'
+        run: |
+          mkdir dist && cp ${{ matrix.name }} packaging/nibble.png dist/
+          (cd dist && sha256sum * > SHA256SUMS)
+          python3 -m http.server 8000 -d dist >/dev/null 2>&1 &
+          sleep 2
+          export HOME="$RUNNER_TEMP/home" XDG_CONFIG_HOME= XDG_DATA_HOME= NIBBLE_BASE=http://localhost:8000
+          sh install.sh --autostart
+          test -x "$HOME/.local/bin/nibble" && test -f "$HOME/.config/autostart/nibble.desktop"
+          sh install.sh --uninstall
+          test ! -e "$HOME/.local/bin/nibble"
+      - name: try the installer
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory dist | Out-Null
+          Copy-Item ${{ matrix.name }}, packaging/nibble.ico dist
+          $sums = Get-ChildItem dist | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName).Hash.ToLower(), $_.Name }
+          $sums | Set-Content dist/SHA256SUMS
+          $server = Start-Process python -ArgumentList '-m', 'http.server', '8000', '-d', 'dist' -PassThru
+          Start-Sleep 3
+          try {
+            $env:NIBBLE_BASE = 'http://localhost:8000'
+            $env:NIBBLE_AUTOSTART = '1'
+            Get-Content -Raw install.ps1 | Invoke-Expression
+            $exe = "$env:LOCALAPPDATA\Programs\Nibble\nibble.exe"
+            if (-not (Test-Path $exe)) { throw 'not installed' }
+            $env:NIBBLE_UNINSTALL = '1'
+            Get-Content -Raw install.ps1 | Invoke-Expression
+            if (Test-Path $exe) { throw 'not removed' }
+          } finally {
+            Stop-Process $server
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.name }}
@@ -44,9 +78,14 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
+          path: dist
           merge-multiple: true
-      - run: gh release create "$GITHUB_REF_NAME" nibble-* --repo "$GITHUB_REPOSITORY" --generate-notes
+      - run: |
+          cp packaging/nibble.png packaging/nibble.ico dist/
+          cd dist && sha256sum nibble* > SHA256SUMS
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

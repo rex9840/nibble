@@ -5,19 +5,48 @@
 A pixel desktop pet that lives a whole life and reminds you to take breaks.
 Written in Go with [Ebitengine](https://ebitengine.org).
 
-## Run
+## Install
+
+**Linux** (x86-64, Ubuntu 22.04 or newer and similar):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/rex9840/nibble/main/install.sh | sh
+```
+
+**Windows** (PowerShell):
+
+```powershell
+irm https://raw.githubusercontent.com/rex9840/nibble/main/install.ps1 | iex
+```
+
+Then start **Nibble** from your app menu or Start menu. No administrator rights needed.
+Both scripts download the [latest release](https://github.com/rex9840/nibble/releases/latest) and check it against its `SHA256SUMS`.
+Run the same line again to update.
+
+| | Linux | Windows |
+|---|---|---|
+| Start at login | end the line with `sh -s -- --autostart` | first run `$env:NIBBLE_AUTOSTART=1` |
+| Uninstall | end the line with `sh -s -- --uninstall` | first run `$env:NIBBLE_UNINSTALL=1` |
+| Your pet's save | `~/.config/nibble/save.json` | `%AppData%\nibble\save.json` |
+
+Uninstalling keeps the save. Nothing is sent anywhere.
+The Windows program is not signed, so Windows may warn you if you download it by hand.
+
+**macOS:** there is no installer. An Apple silicon binary is on the releases page, unsigned and untried.
+
+Tested on Pop!_OS GNOME with X11. On Windows and macOS, nobody has played it yet. Wayland is untested.
+
+## Build from source
 
 Needs Go 1.25+. On Debian, Ubuntu or Pop!_OS:
 
 ```sh
 sudo apt install gcc libc6-dev libgl1-mesa-dev libxcursor-dev libxi-dev \
   libxinerama-dev libxrandr-dev libxxf86vm-dev libasound2-dev pkg-config
-go run .
+git clone https://github.com/rex9840/nibble && cd nibble
+go run .        # try it
+./install.sh    # or install this copy
 ```
-
-On Linux, `./install.sh` adds Nibble to your app menu; `./install.sh --autostart` also starts it at login.
-
-Tested on Pop!_OS GNOME with X11. CI is set up to build for Windows and macOS, but nobody has run it there yet. Wayland is untested.
 
 ## Use
 
@@ -37,14 +66,13 @@ Tested on Pop!_OS GNOME with X11. CI is set up to build for Windows and macOS, b
 | **plain** on | No pet, only a small timer. Click it to start or stop |
 
 Flags: `-focus 25` and `-break 5` (minutes), `-fast` (a whole life in 10 minutes, separate save), `-skin folder`,
-`-clickthrough` (clicks pass through, focus and breaks repeat on their own; stop it with `pkill nibble`).
+`-clickthrough` (clicks pass through, focus and breaks repeat on their own; stop it with `pkill nibble`, or Task Manager on Windows).
 
 A pet lives about 7 real days: egg, baby, child, teen, adult, elder.
 
 ![Egg, baby, child, teen, the adult forms lumen, moss and grump, and an elder](packaging/stages.png)
 
 The adult form depends on average food, joy and tidiness until then: 70 or more gives lumen, 40 to 69 moss, less gives grump.
-The save file is `~/.config/nibble/save.json`. Nothing is sent anywhere.
 
 ## Make your own creature
 
