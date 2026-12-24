@@ -1,0 +1,66 @@
+package pet
+
+import "testing"
+
+// care plays a whole life, tending every "every" life-hours.
+func care(every int) *Pet {
+	p := New(1, "")
+	p.Harsh = true
+	for h := 0; !p.Dead && h < 24*8; h++ {
+		p.Advance(3600, false)
+		if every > 0 && h%every == 0 {
+			if p.Asleep {
+				p.Do("sleep")
+			}
+			for _, a := range []string{"feed", "play", "clean", "medicine"} {
+				p.Do(a)
+			}
+		}
+	}
+	return p
+}
+
+func TestLives(t *testing.T) {
+	good := care(2)
+	if !good.Dead || good.Form != "lumen" || good.Age < Lifespan {
+		t.Fatalf("good care: dead=%v form=%q age=%v care=%v", good.Dead, good.Form, good.Age, good.Care())
+	}
+	neglected := care(0)
+	if !neglected.Dead || neglected.Age >= Lifespan {
+		t.Fatalf("neglect should end early: age=%v", neglected.Age)
+	}
+}
+
+func TestGentleAndFocus(t *testing.T) {
+	p := New(1, "")
+	p.Advance(Lifespan/2, false)
+	if p.Dead || p.Health < 10 {
+		t.Fatalf("gentle neglect killed: dead=%v health=%v", p.Dead, p.Health)
+	}
+	p = New(1, "")
+	p.Advance(3600, false)
+	food := p.Food
+	p.Focusing = true
+	p.Advance(3600, false)
+	if p.Food != food {
+		t.Fatal("needs drained during focus")
+	}
+	p.Reward()
+	if p.Sessions != 1 || p.Food <= food {
+		t.Fatalf("no treat: %d %v", p.Sessions, p.Food)
+	}
+}
+
+func TestAwayCannotKill(t *testing.T) {
+	p := New(1, "")
+	p.Advance(Lifespan*3, true)
+	if p.Dead || p.Health < 10 || p.Age >= Lifespan {
+		t.Fatalf("away: dead=%v health=%v age=%v", p.Dead, p.Health, p.Age)
+	}
+}
+
+func TestEggIgnoresActions(t *testing.T) {
+	if New(1, "").Do("feed") {
+		t.Fatal("egg ate")
+	}
+}

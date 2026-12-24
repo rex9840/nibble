@@ -1,0 +1,11 @@
+{
+  "size": 32,
+  "animations": {
+    "idle": [0, 1],
+    "walk": [2, 3],
+    "eat": [4, 5],
+    "happy": [6],
+    "sleep": [7],
+    "sad": [8]
+  }
+}

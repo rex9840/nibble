@@ -1,0 +1,236 @@
+// Package pet is Nibble's life simulation. No graphics, no clock: callers pass elapsed time.
+package pet
+
+import (
+	"fmt"
+	"math"
+)
+
+const (
+	Lifespan  = 7 * 24 * 3600.0 // life-seconds
+	FastScale = Lifespan / 600  // whole life in 10 minutes
+	step      = 60.0
+)
+
+// Stages in order, with the life fraction at which each begins.
+var Stages = []struct {
+	Name string
+	From float64
+}{{"egg", 0}, {"baby", 0.001}, {"child", 0.1}, {"teen", 0.3}, {"adult", 0.5}, {"elder", 0.85}}
+
+type Entry struct {
+	Age  float64
+	Text string
+}
+
+type Pet struct {
+	Age                                  float64
+	Food, Happy, Energy, Clean, Health   float64
+	Stage                                int
+	Asleep, Sick, Sulking, Dead          bool
+	Form, Trait                          string
+	Generation                           int
+	FoodSum, HappySum, CleanSum, Samples float64 // care history
+	Meals, Games, Sessions               int
+	Harsh                                bool // neglect can end a life; off by default
+	Focusing                             bool `json:"-"` // needs pause while the player works
+	Log                                  []Entry
+	LastSeen                             int64 // unix seconds, set by caller
+}
+
+func New(generation int, trait string) *Pet {
+	p := &Pet{Food: 80, Happy: 80, Energy: 100, Clean: 100, Health: 100, Generation: generation, Trait: trait}
+	p.note("A speckled egg appeared (generation %d).", generation)
+	return p
+}
+
+func (p *Pet) StageName() string { return Stages[p.Stage].Name }
+
+func (p *Pet) note(format string, a ...any) {
+	p.Log = append(p.Log, Entry{p.Age, fmt.Sprintf(format, a...)})
+}
+
+// Care is the lifetime average of food, happiness and cleanliness.
+func (p *Pet) Care() float64 {
+	if p.Samples == 0 {
+		return 100
+	}
+	return (p.FoodSum + p.HappySum + p.CleanSum) / (3 * p.Samples)
+}
+
+// Advance ages the pet by dt life-seconds. While away (app closed) it cannot die.
+func (p *Pet) Advance(dt float64, away bool) {
+	for dt > 0 && !p.Dead {
+		s := math.Min(dt, step)
+		dt -= s
+		p.tick(s, away)
+	}
+}
+
+func (p *Pet) tick(s float64, away bool) {
+	p.Age += s
+	if away {
+		p.Age = math.Min(p.Age, Lifespan-step) // farewell only happens while watched
+	}
+	p.grow()
+	if p.Focusing && p.Age < Lifespan {
+		return
+	}
+	if p.Stage == 0 {
+		return
+	}
+
+	h := s / 3600
+	rate := func(trait string, hoursToEmpty float64) float64 {
+		if p.Trait == trait {
+			hoursToEmpty *= 1.4
+		}
+		if p.Asleep {
+			hoursToEmpty *= 3
+		}
+		return 100 / hoursToEmpty * h
+	}
+	p.Food = clamp(p.Food - rate("hearty", 12))
+	p.Happy = clamp(p.Happy - rate("cheery", 14))
+	p.Clean = clamp(p.Clean - rate("tidy", 18))
+	if p.Asleep {
+		p.Energy = clamp(p.Energy + 100/6.0*h)
+		if p.Energy >= 100 {
+			p.Asleep = false
+			p.note("Woke up rested.")
+		}
+	} else {
+		p.Energy = clamp(p.Energy - 100/16.0*h)
+		if p.Energy <= 0 {
+			p.Asleep = true
+			p.note("Fell asleep on the spot.")
+		}
+	}
+
+	if p.Food < 15 || p.Clean < 15 || p.Happy < 15 {
+		p.Health = clamp(p.Health - 100/10.0*h)
+	} else {
+		p.Health = clamp(p.Health + 100/12.0*h)
+	}
+	if away || !p.Harsh {
+		p.Health = math.Max(p.Health, 10)
+	}
+	if !p.Sick && p.Health < 40 {
+		p.Sick = true
+		p.note("Caught the sniffles.")
+	} else if p.Sick && p.Health > 70 {
+		p.Sick = false
+		p.note("Feeling better!")
+	}
+	if !p.Sulking && p.Happy < 15 {
+		p.Sulking = true
+		p.note("Threw a tantrum.")
+	} else if p.Happy > 40 {
+		p.Sulking = false
+	}
+
+	p.FoodSum += p.Food * h
+	p.HappySum += p.Happy * h
+	p.CleanSum += p.Clean * h
+	p.Samples += h
+
+	if p.Health <= 0 {
+		p.die("Nibble faded away, too poorly to go on.")
+	} else if p.Age >= Lifespan {
+		p.die("After a full life, Nibble drifted off among the stars.")
+	}
+}
+
+func (p *Pet) die(text string) {
+	p.Dead, p.Asleep = true, false
+	p.note("%s", text)
+}
+
+func (p *Pet) grow() {
+	for p.Stage+1 < len(Stages) && p.Age >= Stages[p.Stage+1].From*Lifespan {
+		p.Stage++
+		switch p.StageName() {
+		case "baby":
+			p.note("Hatched! Hello, Nibble.")
+		case "adult":
+			switch c := p.Care(); {
+			case c >= 70:
+				p.Form = "lumen"
+			case c >= 40:
+				p.Form = "moss"
+			default:
+				p.Form = "grump"
+			}
+			p.note("Grew up into a %s Nibble.", p.Form)
+		default:
+			p.note("Now a %s.", p.StageName())
+		}
+	}
+}
+
+// Reward is the treat for a finished focus session.
+func (p *Pet) Reward() {
+	if p.Dead {
+		return
+	}
+	p.Sessions++
+	p.Asleep = false
+	p.Food, p.Happy, p.Clean = clamp(p.Food+35), clamp(p.Happy+30), clamp(p.Clean+20)
+	p.note("Focus session %d done. Treat time!", p.Sessions)
+}
+
+// Heir is the trait the next egg inherits: whatever was looked after best.
+func (p *Pet) Heir() string {
+	switch {
+	case p.FoodSum >= p.HappySum && p.FoodSum >= p.CleanSum:
+		return "hearty"
+	case p.HappySum >= p.CleanSum:
+		return "cheery"
+	}
+	return "tidy"
+}
+
+// Do applies a player action and reports whether the pet accepted it.
+func (p *Pet) Do(action string) bool {
+	if p.Dead || p.Stage == 0 {
+		return false
+	}
+	if action == "sleep" {
+		p.Asleep = !p.Asleep
+		return true
+	}
+	if p.Asleep {
+		return false
+	}
+	switch action {
+	case "feed":
+		if p.Food > 95 {
+			return false
+		}
+		p.Food = clamp(p.Food + 35)
+		if p.Meals++; p.Meals == 1 {
+			p.note("First meal. Crumbs everywhere.")
+		}
+	case "play":
+		if p.Energy < 10 {
+			return false
+		}
+		p.Happy, p.Energy, p.Food = clamp(p.Happy+30), clamp(p.Energy-10), clamp(p.Food-5)
+		if p.Games++; p.Games == 1 {
+			p.note("First game together.")
+		}
+	case "clean":
+		p.Clean = 100
+	case "medicine":
+		if p.Health >= 70 {
+			p.Happy = clamp(p.Happy - 5) // yuck
+			return false
+		}
+		p.Health = clamp(p.Health + 40)
+	default:
+		return false
+	}
+	return true
+}
+
+func clamp(v float64) float64 { return math.Max(0, math.Min(100, v)) }
