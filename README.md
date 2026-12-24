@@ -21,7 +21,7 @@ irm https://raw.githubusercontent.com/rex9840/nibble/main/install.ps1 | iex
 
 Then start **Nibble** from your app menu or Start menu. No administrator rights needed.
 Both scripts download the [latest release](https://github.com/rex9840/nibble/releases/latest) and check it against its `SHA256SUMS`.
-Run the same line again to update.
+To update, right-click Nibble → **options** → **update**, then quit and reopen it. Running the install line again also works.
 
 | | Linux | Windows |
 |---|---|---|
@@ -29,7 +29,7 @@ Run the same line again to update.
 | Uninstall | end the line with `sh -s -- --uninstall` | first run `$env:NIBBLE_UNINSTALL=1` |
 | Your pet's save | `~/.config/nibble/save.json` | `%AppData%\nibble\save.json` |
 
-Uninstalling keeps the save. Nothing is sent anywhere.
+Uninstalling keeps the save. Nibble goes online only when you choose **update**, to download from GitHub.
 The Windows program is not signed, so Windows may warn you if you download it by hand.
 
 **macOS:** there is no installer. An Apple silicon binary is added to the releases page when its build succeeds; it is unsigned and untried.
@@ -60,7 +60,7 @@ go run .        # try it
 | **snooze** | 5 more quiet minutes, no penalty |
 | **fetch** | Click along the bottom of the screen to throw a ball; hold longer to throw hard and it comes round the other side; three catches end it |
 | Focus sessions | 1 earns a bow, 5 a cap, 15 a crown |
-| **options** | sound, moods, harsh, plain, hat, rename (type up to 10 characters, Enter) |
+| **options** | sound, moods, harsh, plain, hat, rename (type up to 10 characters, Enter), update |
 | **moods** off | It never looks sad or sick and never asks for anything |
 | **harsh** on | Lets neglect end its life. Off by default |
 | **plain** on | No pet, only a small timer. Click it to start or stop |

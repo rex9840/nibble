@@ -102,6 +102,10 @@ jobs:
           go-version-file: go.mod
       - run: go test ./...
       - run: go build -trimpath -ldflags "-s -w" -o nibble-macos-arm64 .
-      - run: gh release upload "$GITHUB_REF_NAME" nibble-macos-arm64
+      # the app's "update" option needs this file's checksum in the list
+      - run: |
+          gh release download "$GITHUB_REF_NAME" -p SHA256SUMS
+          shasum -a 256 nibble-macos-arm64 >> SHA256SUMS
+          gh release upload "$GITHUB_REF_NAME" nibble-macos-arm64 SHA256SUMS --clobber
         env:
           GH_TOKEN: ${{ github.token }}

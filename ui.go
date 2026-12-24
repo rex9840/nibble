@@ -217,6 +217,9 @@ func (g *game) drawPlain(s *ebiten.Image) {
 	case "break":
 		say = "break time!"
 	}
+	if g.frame < g.saidUntil {
+		say = g.said
+	}
 	card(s, 0, 0, g.w, g.h, lilac, night)
 	write(s, say, (g.w-7*len(say))/2, 7, paper)
 }

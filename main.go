@@ -62,6 +62,7 @@ type game struct {
 	said       string // why the last action was refused
 	saidUntil  int
 	logged     int
+	updated    chan string // answer from a running update
 }
 
 func (g *game) beep(freqs ...float64) {
@@ -104,7 +105,7 @@ func onOff(label string, on bool) string {
 
 func (g *game) items() []string {
 	if g.panel == "options" {
-		return []string{onOff("sound", !g.p.Mute), onOff("moods", !g.p.NoMoods), onOff("harsh", g.p.Harsh), onOff("plain", g.p.Plain), onOff("hat", !g.p.NoHat), "rename", "back"}
+		return []string{onOff("sound", !g.p.Mute), onOff("moods", !g.p.NoMoods), onOff("harsh", g.p.Harsh), onOff("plain", g.p.Plain), onOff("hat", !g.p.NoHat), "rename", "update", "back"}
 	}
 	focus := "focus"
 	switch g.focus.phase {
@@ -137,6 +138,10 @@ func (g *game) choose(item string) bool {
 		return false
 	case "rename":
 		g.panel, g.typed = "name", g.p.Name
+		return false
+	case "update":
+		g.panel = ""
+		g.startUpdate()
 		return false
 	case "back":
 		g.panel = "menu"
@@ -227,6 +232,12 @@ func (g *game) Update() error {
 	g.p.Advance(now.Sub(g.last).Seconds()*g.speed, false)
 	g.last = now
 	g.frame++
+	select {
+	case words := <-g.updated: // never ready while nil
+		g.updated = nil
+		g.say(words)
+	default:
+	}
 	if g.frame > g.actionEnd {
 		g.action = ""
 	}
