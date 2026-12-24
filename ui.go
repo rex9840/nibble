@@ -159,7 +159,7 @@ func (g *game) drawBubble(s *ebiten.Image) {
 	case g.focus.phase == "focus":
 	case g.focus.phase == "break":
 		say = "break time!"
-	case p.Dead || p.Asleep || p.Stage == 0 || p.NoMoods:
+	case p.Dead || p.Asleep || p.Stage == 0 || p.NoMoods || time.Now().Before(g.focus.calm):
 	case p.Sick:
 		say = "achoo..."
 	case p.Food < 30:

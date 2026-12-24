@@ -142,3 +142,15 @@ func TestIdleWatchAndHats(t *testing.T) {
 		t.Fatal("hat off")
 	}
 }
+
+func TestGraceAfterBreak(t *testing.T) {
+	now := time.Now()
+	tm := timer{focusFor: time.Minute, restFor: time.Minute}
+	tm.begin(now)
+	tm.tick(now.Add(time.Minute))
+	end := now.Add(2 * time.Minute)
+	tm.tick(end)
+	if tm.phase != "" || !tm.calm.Equal(end.Add(grace)) {
+		t.Fatal("no quiet time after the break", tm.phase, tm.calm)
+	}
+}

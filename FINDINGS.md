@@ -25,6 +25,7 @@ Can a desktop pet be worth keeping open while you work, instead of a distraction
 |---|---|
 | Still and silent during focus | Yes: no strolling, blinking, bubbles or sounds; needs pause |
 | Speak at the end of a session, with free snooze | Yes |
+| Quiet spell after a break | Yes: no requests for 5 minutes |
 | No guilt: no pleading or streaks | Yes |
 | Death is opt-in | Yes: `harsh` is off by default |
 | Reward care clearly | Yes: treat and hearts after a session |

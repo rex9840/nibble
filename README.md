@@ -32,7 +32,7 @@ Run the same line again to update.
 Uninstalling keeps the save. Nothing is sent anywhere.
 The Windows program is not signed, so Windows may warn you if you download it by hand.
 
-**macOS:** there is no installer. An Apple silicon binary is on the releases page, unsigned and untried.
+**macOS:** there is no installer. An Apple silicon binary is added to the releases page when its build succeeds; it is unsigned and untried.
 
 Tested on Pop!_OS GNOME with X11. On Windows and macOS, nobody has played it yet. Wayland is untested.
 
@@ -56,7 +56,7 @@ go run .        # try it
 | Click the pet | Pat |
 | Drag the pet | Pick it up; let go and it falls |
 | **focus** | It sits still and silent while you work, and its needs pause |
-| Break | It chimes, gets a treat and strolls |
+| Break | It chimes, gets a treat and strolls; afterwards it asks for nothing for 5 minutes |
 | **snooze** | 5 more quiet minutes, no penalty |
 | **fetch** | Click along the bottom of the screen to throw a ball; hold longer to throw hard and it comes round the other side; three catches end it |
 | Focus sessions | 1 earns a bow, 5 a cap, 15 a crown |

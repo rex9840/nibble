@@ -3,7 +3,6 @@
 Updated 2026-12-24. A targeted reading, not a systematic review.
 
 **Read** = the full body text was read (reference lists skipped; figures not inspected).
-**Not read** = only a search excerpt. Do not quote these publicly.
 
 ## Bottom line
 
@@ -23,10 +22,6 @@ Updated 2026-12-24. A targeted reading, not a systematic review.
 | 6 | [Ryan, Rigby & Przybylski 2006, game motivation](https://doi.org/10.1007/s11031-006-9051-8) | Peer-reviewed | Read |
 | 7 | [Nittono et al. 2012, cute images](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0046362) | Peer-reviewed | Read |
 | 8 | [Liu et al. 2026, AI companion attachment](https://doi.org/10.3389/fpsyg.2025.1687686) | Peer-reviewed | Read, **rejected** |
-| 9 | [Breakfast virtual pet, 2012](https://doi.org/10.1080/17482798.2011.633410) | | Not read (blocked) |
-| 10 | [Gamification novelty effect, 2022](https://doi.org/10.1186/s41239-021-00314-6) | | Not read (download failed; open access) |
-| 11 | [Gamification and motivation, 2026](https://doi.org/10.1186/s40359-026-05046-8) | | Not read (download failed; open access) |
-| 12 | [Lally et al. 2010, habit formation](https://doi.org/10.1002/ejsp.674) | | Not read (blocked) |
 
 ## What each one supports
 
@@ -90,7 +85,7 @@ The paper says participants had used their app for at least 6 months. Its own Ta
 Our judgements, each pointing at the evidence it leans on.
 
 1. **Silent and still during focus.** No strolling, sounds or bubbles. (3, 4)
-2. **Speak only at the end of a focus session**, and let the user snooze for free. (2, 3)
+2. **Speak only at the end of a focus session**, let the user snooze for free, and leave a quiet spell after the break. (2, 3)
 3. **No guilt.** No pleading, no comment on quitting, no punishing streaks, no FOMO teasers. (3, 5)
 4. **Forgive fast, celebrate clearly.** One good action outweighs one lapse, and every action gets visible confirmation. (3)
 5. **User chooses.** Plain-timer mode, pause, death off, pet moods off. (3, 4, 6)
