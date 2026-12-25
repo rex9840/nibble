@@ -31,7 +31,7 @@ const (
 	btnH     = 17
 	btnW     = (openW - 2*pad - 4) / 2
 	menuTop  = 0
-	menuH    = 199
+	menuH    = 218
 	btnTop   = menuTop + 80
 	diaryMax = 9 // text lines
 )
@@ -40,6 +40,18 @@ const (
 func button(i int) image.Rectangle {
 	x, y := pad+i%2*(btnW+4), btnTop+i/2*(btnH+2)
 	return image.Rect(x, y, x+btnW, y+btnH)
+}
+
+// backRect is the way back to the menu from a page, in its bottom right corner.
+var backRect = image.Rect(openW-39, menuH-25, openW-7, menuH-8)
+
+func drawBack(s *ebiten.Image) {
+	bg, ink := plum, paper
+	if mx, my := ebiten.CursorPosition(); (image.Point{mx, my}).In(backRect) {
+		bg, ink = lilac, night
+	}
+	card(s, backRect.Min.X, backRect.Min.Y, backRect.Dx(), backRect.Dy(), lilac, bg)
+	write(s, "back", backRect.Min.X+2, backRect.Min.Y+2, ink)
 }
 
 // wrap breaks s into lines of at most cols characters, on word boundaries.
@@ -93,6 +105,9 @@ func (g *game) drawMenu(s *ebiten.Image) {
 	if g.panel == "options" {
 		title = "options"
 	}
+	if 7*len(title) > openW-3*pad-7*len("day 28") {
+		title = p.Called() // a long name keeps clear of the day
+	}
 	write(s, title, pad, menuTop+4, sunny)
 	stats := []float64{p.Food, p.Happy, p.Energy, p.Clean, p.Health}
 	if p.Plain {
@@ -105,24 +120,28 @@ func (g *game) drawMenu(s *ebiten.Image) {
 
 	for i, v := range stats {
 		y := menuTop + 19 + i*11
-		write(s, []string{"food", "joy", "rest", "tidy", "hp"}[i], pad, y, paper)
+		write(s, []string{"food", "joy", "rest", "clean", "health"}[i], pad, y, paper)
 		fill := sunny
 		if v < 30 {
 			fill = rosy
 		}
-		box(s, 42, y+4, openW-pad-42, 6, plum)
-		box(s, 42, y+4, int(v/100*float64(openW-pad-42)), 6, fill)
+		box(s, 54, y+4, openW-pad-54, 6, plum)
+		box(s, 54, y+4, int(v/100*float64(openW-pad-54)), 6, fill)
 	}
 
 	mx, my := ebiten.CursorPosition()
 	for i, item := range g.items() {
 		r := button(i)
-		bg := plum
+		bg, ink := plum, paper
 		if (image.Point{mx, my}).In(r) {
-			bg = lilac
+			bg, ink = lilac, night
+		}
+		label := item
+		if g.sure == item && g.frame-g.sureAt < 5*60 {
+			label, bg, ink = "sure?", rosy, night
 		}
 		card(s, r.Min.X, r.Min.Y, r.Dx(), r.Dy(), bg, bg)
-		write(s, item, r.Min.X+(r.Dx()-7*len(item))/2, r.Min.Y+2, paper)
+		write(s, label, r.Min.X+(r.Dx()-7*len(label))/2, r.Min.Y+2, ink)
 	}
 }
 
@@ -132,8 +151,9 @@ func (g *game) drawDiary(s *ebiten.Image) {
 		c    color.RGBA
 	}
 	var lines []line
+	g.older = false
 	// newest entries first, so the latest is never cut off
-	for i := len(g.p.Log) - 1; i >= 0; i-- {
+	for i := len(g.p.Log) - 1 - g.scroll; i >= 0; i-- {
 		e := g.p.Log[i]
 		month, n := pet.Date(e.Age)
 		entry := []line{{fmt.Sprintf("%s %d", month, n), sunny}}
@@ -141,14 +161,19 @@ func (g *game) drawDiary(s *ebiten.Image) {
 			entry = append(entry, line{t, paper})
 		}
 		if len(lines)+len(entry) > diaryMax {
+			g.older = true
 			break
 		}
 		lines = append(lines, entry...)
 	}
-	h := len(lines)*13 + 28
+	h := diaryMax*13 + 28 + backRect.Dy() + 4 // room for the back button
 	y := menuH - h
 	card(s, 2, y, openW-4, h-2, lilac, night)
-	write(s, "~ diary ~", (openW-63)/2, y+5, lilac)
+	title := "~ diary ~"
+	if g.scroll > 0 || g.older {
+		title = "diary: scroll"
+	}
+	write(s, title, (openW-7*len(title))/2, y+5, lilac)
 	for i, l := range lines {
 		write(s, l.text, pad+2, y+21+i*13, l.c)
 	}
@@ -178,8 +203,12 @@ func (g *game) drawCalendar(s *ebiten.Image) {
 	name, in := pet.NextSpecial(today)
 	when := "today:"
 	if in > 0 {
-		when = fmt.Sprintf("in %d days:", in)
+		when = fmt.Sprintf("in %d hours:", in)
 	}
+	if in == 1 {
+		when = "in 1 hour:"
+	}
+	write(s, "pink: party", openW-pad-77, y+96, rosy)
 	write(s, when, pad, y+96, sunny)
 	write(s, name, pad, y+112, paper)
 }
@@ -189,6 +218,12 @@ func (g *game) drawBubble(s *ebiten.Image) {
 	p, say := g.p, ""
 	switch {
 	case g.focus.phase == "focus":
+	case p.Dead && p.Age >= pet.Lifespan:
+		say = "a full life"
+	case p.Dead:
+		say = "faded away"
+	case p.Stage == 0 && g.frame < 10*60:
+		say = "right-click me"
 	case g.focus.phase == "break":
 		say = "break time!"
 	case p.Dead || p.Asleep || p.Stage == 0 || p.NoMoods || time.Now().Before(g.focus.calm):
@@ -204,6 +239,15 @@ func (g *game) drawBubble(s *ebiten.Image) {
 	if g.frame < g.saidUntil {
 		say = g.said
 	}
+	// say the three things can be clicked: after announcing the day, and
+	// whenever the mouse is on the pet
+	if name, _ := g.special(); name != "" {
+		mx, my := ebiten.CursorPosition()
+		announced := g.frame < g.saidUntil && g.said == name+"!" && g.saidUntil-g.frame < showFor/2
+		if announced || (image.Point{mx, my}).In(image.Rect((g.w-petW)/2, g.h-petW, (g.w+petW)/2, g.h)) {
+			say = "click them!"
+		}
+	}
 	if say == "" {
 		return
 	}
@@ -214,30 +258,39 @@ func (g *game) drawBubble(s *ebiten.Image) {
 	write(s, say, x+7, y+3, night)
 }
 
-// updateName takes typing: Enter keeps the name, Esc or a click drops it.
+var (
+	okRect     = image.Rect(pad, 42, pad+60, 42+btnH)
+	cancelRect = image.Rect(pad+68, 42, pad+68+60, 42+btnH)
+)
+
+// updateName takes typing: Enter or ok keeps the name, Esc or cancel drops it.
 func (g *game) updateName() {
 	g.typed = pet.CleanName(string(ebiten.AppendInputChars([]rune(g.typed))))
 	// Backspace repeats when held.
 	if d := inpututil.KeyPressDuration(ebiten.KeyBackspace); g.typed != "" && (d == 1 || d > 30 && d%4 == 0) {
 		g.typed = g.typed[:len(g.typed)-1]
 	}
-	switch {
-	case inpututil.IsKeyJustPressed(ebiten.KeyEnter) || inpututil.IsKeyJustPressed(ebiten.KeyNumpadEnter):
+	x, y := ebiten.CursorPosition()
+	click := inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) && g.frame-g.changedAt > 24
+	switch at := (image.Point{X: x, Y: y}); {
+	case inpututil.IsKeyJustPressed(ebiten.KeyEnter) || inpututil.IsKeyJustPressed(ebiten.KeyNumpadEnter) || click && at.In(okRect):
 		g.p.Name = strings.TrimSpace(g.typed)
 		g.save()
 		g.panel = ""
-	case inpututil.IsKeyJustPressed(ebiten.KeyEscape),
-		inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft),
-		inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonRight):
+	case inpututil.IsKeyJustPressed(ebiten.KeyEscape) || inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonRight) || click && at.In(cancelRect):
 		g.panel = ""
 	}
 }
 
 func (g *game) drawName(s *ebiten.Image) {
-	card(s, 0, menuTop, openW, 62, lilac, night)
+	card(s, 0, menuTop, openW, 66, lilac, night)
 	write(s, "new name:", pad, menuTop+4, sunny)
 	write(s, g.typed+"_", pad, menuTop+22, paper)
-	write(s, "enter ok, esc no", pad, menuTop+42, lilac)
+	for i, r := range []image.Rectangle{okRect, cancelRect} {
+		label := []string{"ok", "cancel"}[i]
+		card(s, r.Min.X, r.Min.Y, r.Dx(), r.Dy(), plum, plum)
+		write(s, label, r.Min.X+(r.Dx()-7*len(label))/2, r.Min.Y+2, paper)
+	}
 }
 
 // drawPlain is the whole window in plain-timer mode: no pet.
@@ -259,7 +312,7 @@ func (g *game) drawPlain(s *ebiten.Image) {
 // drawHearts floats three pixel hearts up after a pat or a treat.
 func (g *game) drawHearts(s *ebiten.Image) {
 	left := g.happyUntil - g.frame
-	if left <= 0 || g.p.Dead || g.panel != "" {
+	if left <= 0 || g.p.Dead || g.panel != "" || g.focus.phase == "focus" {
 		return
 	}
 	for i, x := range []int{8, g.w/2 - 7, g.w - 22} {

@@ -25,22 +25,22 @@ func at(sprite string, x, y int, path string) prop { return prop{sprite, x, y, p
 
 var scenes = map[string]scene{
 	// food
-	"cookie":   {mouth: "chew", props: []prop{at("cookie", 24, 24, "bite")}},
-	"berry":    {eyes: "joy", mouth: "chew", props: []prop{at("berry", 24, 23, "bite")}},
-	"riceball": {mouth: "chew", props: []prop{at("riceball", 23, 23, "bite")}},
-	"bottle":   {eyes: "closed", mouth: "o", props: []prop{at("bottle", 20, 19, "bob")}},
+	"cookie":   {mouth: "chew", props: []prop{at("cookie", 22, 20, "bite")}},
+	"berry":    {eyes: "joy", mouth: "chew", props: []prop{at("berry", 22, 19, "bite")}},
+	"riceball": {mouth: "chew", props: []prop{at("riceball", 21, 20, "bite")}},
+	"bottle":   {eyes: "closed", mouth: "o", props: []prop{at("bottle", 17, 19, "bob")}},
 	"puree":    {mouth: "chew", props: []prop{at("bowl", 23, 25, ""), at("spoon", 22, 18, "bob")}},
 	"icecream": {eyes: "joy", mouth: "tongue", props: []prop{at("icecream", 24, 19, "bob")}},
-	"noodles":  {eyes: "closed", mouth: "chew", props: []prop{at("bowl", 12, 25, ""), at("steam", 13, 19, "rise")}},
+	"noodles":  {eyes: "closed", mouth: "chew", props: []prop{at("noodles", 21, 22, ""), at("steam", 23, 15, "rise")}},
 	"tea":      {eyes: "closed", props: []prop{at("cup", 23, 22, "bob"), at("steam", 24, 16, "rise")}},
 	"soup":     {mouth: "o", props: []prop{at("bowl", 23, 25, ""), at("steam", 24, 19, "rise")}},
 	"burp":     {eyes: "wide", mouth: "o", move: "puff", props: []prop{at("cloud", 22, 16, "rise")}},
 	"yum":      {eyes: "joy", mouth: "tongue", move: "sway", props: []prop{at("heart", 25, 6, "rise")}},
-	"candy":    {eyes: "joy", mouth: "tongue", move: "hop", props: []prop{at("candy", 24, 20, "bob")}},
+	"candy":    {eyes: "joy", mouth: "tongue", move: "hop", props: []prop{at("candy", 22, 18, "bob")}},
 	// play
 	"ball":       {mouth: "grin", move: "hop", props: []prop{at("ball", 25, 24, "toss")}},
 	"balloon":    {mouth: "grin", move: "sway", props: []prop{at("balloon", 24, 3, "bob")}},
-	"butterfly":  {eyes: "wide", move: "hop", props: []prop{at("butterfly", 0, 7, "fly")}},
+	"butterfly":  {eyes: "wide", move: "hop", props: []prop{at("butterfly", 0, 2, "fly")}},
 	"kite":       {eyes: "joy", props: []prop{at("kite", 22, 1, "bob")}},
 	"rattle":     {eyes: "joy", mouth: "open", move: "shake", props: []prop{at("rattle", 24, 19, "bob"), at("note", 3, 10, "rise")}},
 	"bubbles":    {eyes: "wide", mouth: "o", props: []prop{at("bubble", 22, 18, "rise"), at("bubble", 2, 24, "rise"), at("bubble", 26, 28, "rise")}},
@@ -59,15 +59,15 @@ var scenes = map[string]scene{
 	"coffee":     {eyes: "closed", mouth: "grin", props: []prop{at("cup", 23, 22, "bob"), at("steam", 24, 16, "rise")}},
 	"water":      {eyes: "right", mouth: "grin", props: []prop{at("flower", 25, 23, ""), at("can", 22, 12, "bob"), at("drop", 26, 18, "fall")}},
 	"knit":       {eyes: "closed", props: []prop{at("yarn", 24, 25, "bob"), at("needles", 11, 23, "bob")}},
-	"newspaper":  {eyes: "right", mouth: "flat", props: []prop{at("paper", 11, 23, ""), at("paper", 16, 23, "")}},
+	"newspaper":  {eyes: "right", mouth: "flat", props: []prop{at("paper", 11, 25, ""), at("paper", 16, 25, "")}},
 	"birdfeed":   {eyes: "right", mouth: "grin", props: []prop{at("bird", 25, 25, "bob"), at("drop", 22, 24, "fall")}},
-	"nodoff":     {eyes: "closed", mouth: "o", move: "nod", props: []prop{at("zed", 25, 5, "rise")}},
+	"nodoff":     {eyes: "closed", mouth: "o", move: "nod", props: []prop{at("zed", 25, 11, "rise")}},
 	"radio":      {eyes: "joy", move: "sway", props: []prop{at("radio", 23, 23, ""), at("note", 25, 15, "rise")}},
 	// small idle things
 	"hiccup":    {eyes: "wide", mouth: "o", move: "hop", props: []prop{at("bang", 26, 8, "")}},
 	"sneeze":    {eyes: "closed", mouth: "open", move: "shake", props: []prop{at("cloud", 21, 18, "rise")}},
 	"suckthumb": {eyes: "closed", props: []prop{at("pacifier", 14, 22, "")}},
-	"wobble":    {move: "shake"},
+	"wobble":    {move: "wobble"},
 	"hatchpeek": {move: "sway", props: []prop{at("crack", 11, 8, "")}},
 	"eggdream":  {move: "nod", props: []prop{at("heart", 25, 8, "rise")}},
 	"eggbounce": {move: "hop"},
@@ -79,20 +79,20 @@ var scenes = map[string]scene{
 	"shakedry": {eyes: "closed", mouth: "grin", move: "shake", props: []prop{at("drop", 2, 12, "fall"), at("drop", 27, 16, "fall"), at("spark", 25, 3, "bob"), at("spark", 3, 4, "bob")}},
 	// medicine
 	"spoonful": {eyes: "closed", mouth: "tongue", move: "shake", props: []prop{at("spoon", 22, 20, "bob")}},
-	"pill":     {eyes: "wide", mouth: "o", props: []prop{at("pill", 23, 21, "bite"), at("drop", 25, 12, "fall")}},
-	"thermo":   {eyes: "teary", mouth: "flat", props: []prop{at("thermo", 18, 21, "")}},
+	"pill":     {eyes: "wide", mouth: "o", props: []prop{at("pill", 20, 19, "bite"), at("drop", 25, 12, "fall")}},
+	"thermo":   {eyes: "teary", mouth: "flat", props: []prop{at("thermo", 17, 21, "")}},
 	// sleep and waking
-	"blanket":  {eyes: "closed", props: []prop{at("blanket", 6, 24, ""), at("zed", 25, 5, "rise")}},
-	"snot":     {eyes: "closed", mouth: "o", move: "nod", props: []prop{at("bubble", 18, 20, "bob"), at("zed", 25, 5, "rise")}},
-	"teddy":    {eyes: "closed", mouth: "grin", props: []prop{at("teddy", 1, 22, ""), at("zed", 25, 5, "rise")}},
-	"nightcap": {eyes: "closed", move: "nod", props: []prop{at("nightcap", 12, 4, ""), at("zed", 25, 5, "rise")}},
+	"blanket":  {eyes: "closed", props: []prop{at("blanket", 6, 24, ""), at("zed", 25, 11, "rise")}},
+	"snot":     {eyes: "closed", mouth: "o", move: "nod", props: []prop{at("bubble", 18, 20, "bob"), at("zed", 25, 11, "rise")}},
+	"teddy":    {eyes: "closed", mouth: "grin", props: []prop{at("teddy", 1, 22, ""), at("zed", 25, 11, "rise")}},
+	"nightcap": {eyes: "closed", move: "nod", props: []prop{at("nightcap", 12, 4, ""), at("zed", 25, 11, "rise")}},
 	"stretch":  {eyes: "closed", mouth: "open", move: "puff", props: []prop{at("spark", 26, 8, "bob")}},
 	"sunrise":  {eyes: "joy", mouth: "open", move: "hop", props: []prop{at("sun", 1, 1, "bob")}},
 	// being petted
 	"giggle":     {eyes: "joy", mouth: "open", move: "shake", props: []prop{at("heart", 25, 8, "rise")}},
 	"nuzzle":     {eyes: "joy", mouth: "grin", move: "sway", props: []prop{at("heart", 2, 10, "rise"), at("heart", 25, 4, "rise")}},
-	"spin":       {eyes: "joy", mouth: "grin", move: "flip"},
-	"heartburst": {eyes: "joy", mouth: "open", move: "hop", props: []prop{at("heart", 1, 2, "rise"), at("heart", 8, 8, "rise"), at("heart", 19, 4, "rise"), at("heart", 26, 10, "rise"), at("heart", 2, 20, "rise"), at("heart", 25, 24, "rise")}},
+	"spin":       {eyes: "joy", mouth: "grin", move: "flip", props: []prop{at("spark", 4, 4, "orbit")}},
+	"heartburst": {eyes: "joy", mouth: "open", move: "hop", props: []prop{at("heart", 1, 11, "rise"), at("heart", 8, 13, "rise"), at("heart", 19, 10, "rise"), at("heart", 26, 14, "rise"), at("heart", 2, 20, "rise"), at("heart", 25, 24, "rise")}},
 	"pout":       {eyes: "angry", mouth: "pout", move: "puff", props: []prop{at("anger", 24, 5, "bob")}},
 	"hmph":       {eyes: "closed", mouth: "pout", move: "flip", props: []prop{at("cloud", 23, 18, "rise")}},
 	// feelings
@@ -102,25 +102,25 @@ var scenes = map[string]scene{
 	"sob":       {eyes: "cry", mouth: "open", move: "shake"},
 	"wail":      {eyes: "cry", mouth: "open", move: "hop", props: []prop{at("drop", 3, 14, "fall"), at("drop", 27, 12, "fall")}},
 	"dizzy":     {eyes: "dizzy", mouth: "o", move: "sway", props: []prop{at("spark", 6, 5, "orbit")}},
-	"nope":      {eyes: "closed", mouth: "flat", move: "shake"},
+	"nope":      {eyes: "closed", mouth: "flat", move: "no"},
 	"turnaway":  {eyes: "left", mouth: "pout", props: []prop{at("bang", 26, 8, "")}},
 	// wins
 	"trophy":   {eyes: "joy", mouth: "open", move: "hop", props: []prop{at("trophy", 24, 20, "bob")}},
 	"confetti": {eyes: "joy", mouth: "open", move: "flip", props: []prop{at("spark", 2, 2, "fall"), at("heart", 12, 0, "fall"), at("spark", 26, 6, "fall"), at("note", 20, 3, "fall")}},
-	"cake":     {eyes: "joy", mouth: "tongue", move: "sway", props: []prop{at("cake", 22, 21, ""), at("spark", 2, 5, "bob")}},
+	"cake":     {eyes: "joy", mouth: "tongue", move: "sway", props: []prop{at("cake", 22, 19, ""), at("spark", 2, 5, "bob")}},
 	// surprises and special days
 	"gift":      {eyes: "wide", mouth: "open", move: "hop", props: []prop{at("gift", 23, 23, ""), at("spark", 24, 14, "rise"), at("heart", 3, 12, "rise")}},
 	"rainbow":   {eyes: "joy", mouth: "grin", props: []prop{at("rainbow", 7, 0, ""), at("spark", 1, 10, "bob")}},
 	"snow":      {eyes: "joy", mouth: "o", move: "sway", props: []prop{at("flake", 2, 2, "fall"), at("flake", 9, 0, "fall"), at("flake", 22, 4, "fall"), at("flake", 28, 1, "fall"), at("snowman", 25, 22, "")}},
-	"fireworks": {eyes: "wide", mouth: "open", move: "hop", props: []prop{at("burst", 1, 1, "bob"), at("burst", 24, 4, "rise"), at("spark", 13, 1, "rise")}},
-	"picnic":    {eyes: "joy", mouth: "chew", props: []prop{at("basket", 22, 22, ""), at("riceball", 1, 24, "bite"), at("butterfly", 0, 6, "fly")}},
+	"fireworks": {eyes: "wide", mouth: "open", move: "hop", props: []prop{at("burst", 1, 3, "bob"), at("burst", 24, 4, "bob"), at("spark", 13, 10, "rise")}},
+	"picnic":    {eyes: "joy", mouth: "chew", props: []prop{at("basket", 22, 22, ""), at("riceball", 1, 24, "bite"), at("butterfly", 0, 2, "fly")}},
 	"mouse":     {eyes: "right", mouth: "grin", props: []prop{at("mouse", 24, 26, "bob"), at("heart", 26, 17, "rise")}},
 	"duckling":  {eyes: "joy", mouth: "open", move: "sway", props: []prop{at("duck", 0, 24, "bob"), at("duck", 25, 24, "bob")}},
-	"fish":      {eyes: "wide", mouth: "o", props: []prop{at("fish", 0, 6, "fly"), at("bubble", 3, 20, "rise"), at("bubble", 26, 18, "rise")}},
+	"fish":      {eyes: "wide", mouth: "o", props: []prop{at("fish", 0, 2, "fly"), at("bubble", 3, 20, "rise"), at("bubble", 26, 18, "rise")}},
 	"ufo":       {eyes: "wide", mouth: "o", move: "hop", props: []prop{at("ufo", 0, 1, "fly")}},
-	"bloom":     {eyes: "joy", mouth: "grin", move: "sway", props: []prop{at("flower", 1, 23, "bob"), at("flower", 27, 23, "bob"), at("heart", 13, 0, "rise")}},
+	"bloom":     {eyes: "joy", mouth: "grin", move: "sway", props: []prop{at("flower", 1, 23, "bob"), at("flower", 27, 23, "bob"), at("heart", 13, 10, "rise")}},
 	"umbrella":  {mouth: "grin", move: "sway", props: []prop{at("umbrella", 10, 0, ""), at("drop", 2, 4, "fall"), at("drop", 26, 8, "fall")}},
-	"magic":     {eyes: "closed", mouth: "grin", props: []prop{at("spark", 4, 12, "orbit"), at("wand", 24, 19, "bob")}},
+	"magic":     {eyes: "closed", mouth: "grin", props: []prop{at("spark", 4, 3, "orbit"), at("wand", 24, 19, "bob")}},
 	"treasure":  {eyes: "wide", mouth: "open", move: "hop", props: []prop{at("coin", 24, 25, "toss"), at("spark", 2, 14, "bob")}},
 	"firefly":   {eyes: "wide", props: []prop{at("coin", 2, 8, "orbit"), at("spark", 26, 20, "rise")}},
 	"wish":      {eyes: "closed", mouth: "grin", move: "nod", props: []prop{at("star", 0, 1, "fly"), at("heart", 25, 14, "rise"), at("spark", 2, 14, "bob")}},
@@ -153,7 +153,6 @@ var acts = map[string]map[string]string{
 	"win":      {"": "trophy confetti dance", "baby": "confetti somersault", "elder": "trophy confetti"},
 	"lose":     {"": "sigh teary raincloud", "baby": "sob teary"},
 	"party":    {"": "cake confetti trophy", "baby": "cake bottle confetti", "elder": "cake tea confetti"},
-	"wish":     {"": "wish"},
 	"surprise": {"": "wish gift rainbow mouse duckling fish ufo bloom umbrella magic treasure firefly snow"},
 	// the special days of the pet's calendar
 	"birthday":     {"": "cake confetti"},
@@ -185,15 +184,15 @@ var sprites = map[string]string{
 	"cookie":     ".bbb.|bbkbb|bkbbb|bbbkb|.bbb.",
 	"berry":      "..g..|.ggg.|rrwrr|rrrrr|.rwr.|..r..",
 	"riceball":   "...w...|..www..|.wwwww.|wwkkkww|wwkkkww",
-	"bottle":     "...pp|..kkk|.wwwk|wwwwk|kkkk.",
+	"bottle":     "..uuwwwwww|ppuuwccwww|ppuuwccwww|..uuwwwwww",
 	"bowl":       "kkkkkkk|krrrrrk|.krrrk.|..kkk..",
 	"spoon":      "....ss|...ss.|..s...|.s....|s.....",
 	"icecream":   ".ppp.|ppwpp|ppppp|bybyb|.byb.|..b..",
 	"steam":      ".w.|w..|.w.|..w|.w.",
 	"cup":        "wwwww.|wrrrwk|wwwwwk|.www..",
-	"cloud":      ".ss..|swwss|swwws|.sss.",
+	"cloud":      "...www...|.wwwwwww.|wwwwwwwww|.wwwwwww.",
 	"heart":      ".p.p.|ppppp|.ppp.|..p..",
-	"candy":      ".rwr.|rwrwr|.rwr.|..w..|..w..",
+	"candy":      ".rrr.|rwwwr|rwrwr|rwwwr|.rrr.|..w..|..w..",
 	"ball":       ".pp.|pwpp|pppp|.pp.",
 	"balloon":    ".rrr.|rwrrr|rrrrr|rrrrr|.rrr.|..r..|..s..|.s...|..s..",
 	"butterfly":  "pp.k.pp|pypkpyp|.ppkpp.|..pkp..",
@@ -206,27 +205,27 @@ var sprites = map[string]string{
 	"crayon":     "....r|...rr|..rr.|.rr..|kr...",
 	"skate":      "bbbbbbbbbbbb|.ss......ss.",
 	"phones":     "....kkkkkkkkkk....|..kk..........kk..|.k..............k.|.k..............k.|rr..............rr|rr..............rr|rr..............rr",
-	"note":       "..kk|..ky|..k.|kkk.|kk..",
-	"gamepad":    ".sssssss.|sksssssps|skkksspsp|ss.....ss",
+	"note":       "..yy|..yw|..y.|yyy.|yy..",
+	"gamepad":    ".uuuuuuuuu.|uwuuuuuupuu|wwwuuuuyuru|uwuuuuuuguu|uuu.....uuu",
 	"spark":      "..y..|..y..|yywyy|..y..|..y..",
 	"book":       "rrrrkrrrr|rwwwkwwwr|rwsskswwr|rwwwkwwwr|rrrrkrrrr",
 	"flower":     ".p.|pyp|.p.|.g.|bbb|bbb",
 	"can":        "..uuu.|.uuuuu|uuuuuu|u.uuu.",
 	"drop":       ".u|uu|uw",
 	"yarn":       ".pp.|pwpp|ppwp|.pp.",
-	"needles":    "s.......s|.s.....s.|..s...s..|...ppp...|...ppp...",
+	"needles":    "w.........w|.w.......w.|..w.....w..|...ppppp...|...pwpwp...|...ppppp...",
 	"bird":       ".uu..|ukuuy|.uuu.|..b..",
-	"zed":        "www|.w.|www",
+	"zed":        "wwww|..w.|.w..|wwww",
 	"radio":      "......s.|.....s..|bbbbbbbb|bkkbbybb|bkkbbbbb|bbbbbbbb",
-	"bang":       "kk|kk|kk|..|kk",
+	"bang":       "yy|yy|yy|..|yy",
 	"pacifier":   ".uu.|uyyu|uyyu|.uu.",
-	"crack":      "k.......|.k.k....|..k.k.k.|.....k.k",
+	"crack":      "kk......kk|..k....k..|...k..k...|....kk....",
 	"tub":        ".wwwwwwwwwwwwwwwwwwwwww.|kssssssssssssssssssssssk|kuuuuuuuuuuuuuuuuuuuuuuk|.kuuuuuuuuuuuuuuuuuuuuk.|..kuuuuuuuuuuuuuuuuuuk..|...kkkkkkkkkkkkkkkkkk...|...yy..............yy...",
 	"duck":       "..yy..|.ykyoo|..yy..|yyyyy.|.yyyy.",
-	"showerhead": "....s....|....s....|..sssss..|.sssssss.",
+	"showerhead": "....ss....|....ss....|..ssssss..|.ssssssss.|ssssssssss|.k.k.k.k..",
 	"brush":      "..bbbbb|..bbbbb|bbwwwww|b.w.w.w",
 	"pill":       ".rr|rrw|ww.",
-	"thermo":     "........ww|..kkkkkkww|wwrrrrrk..|..kkkkkk..",
+	"thermo":     "rrwwwwwwww|rrrrrrwwww|rrwwwwwwww",
 	"blanket":    "uuuuuuuuuuuuuuuuuuuu|uwuuuuwuuuuwuuuuwuuu|uuuuuuuuuuuuuuuuuuuu|uuuwuuuuwuuuuwuuuuwu|uuuuuuuuuuuuuuuuuuuu",
 	"teddy":      "b...b|bbbbb|bkbkb|bbcbb|.bbb.|bbbbb|b...b",
 	"nightcap":   "......ww|.....uww|...uuu..|.uuuuuu.|wwwwwwww",
@@ -235,17 +234,18 @@ var sprites = map[string]string{
 	"raincloud":  "...sss....|.sssssss..|ssssssssss|.ssssssss.",
 	"trophy":     "kyyyyyk|y.yyy.y|.yyyyy.|..yyy..|...y...|..bbb..",
 	"cake":       "...y....|...r....|.pppppp.|pwpwpwpp|cccccccc|pppppppp",
-	"star":       "......y|yy..yyy|..yyyyy|yy..yyy|......y",
+	"star":       "......y...|.....yyy..|yy.yyyyyyy|....yyyyy.|yy..yy.yy.",
+	"noodles":    "y.y..y.y.|.y.yy.y..|ccccccccc|rrrrrrrrr|.rrrrrrr.|..rrrrr..",
 	"gift":       "..y.y..|...y...|rrryrrr|uuuyuuu|uuuyuuu|uuuyuuu",
 	"rainbow":    "....rrrrrrrrrr....|..rrooooooooooorr.|.roooyyyyyyyyyooor|royyygggggggggyyyo|oyggguuuuuuuugggy.",
 	"flake":      "w.w|.w.|w.w",
 	"snowman":    ".kkk.|.www.|.wkw.|.rrr.|wwwww|wwkww|.www.",
 	"burst":      "r..y..r|.r.y.r.|..ryr..|yyy.yyy|..ryr..|.r.y.r.|r..y..r",
 	"basket":     "..bbbb..|.b....b.|bbbbbbbb|byybyybb|.bbbbbb.",
-	"mouse":      "ss...|sssss|.skss|sssss.p",
-	"fish":       "o..oo.|oooook|o..oo.",
+	"mouse":      "pp........|ppss......|.sssss....|skssssss..|pssssssspp|.p....p...",
+	"fish":       "o....ooo..|oo..ooooo.|oooooooko.|oo..ooooo.|o....ooo..",
 	"ufo":        "...uuu...|..uwuuu..|sssssssss|.yssyssy.",
-	"umbrella":   "....rrrr....|..rrwrrwrr..|.rrwrrrrwrr.|rrrrrrrrrrrr|.....ss.....",
+	"umbrella":   ".....r.....|...rrwrr...|.rrwwrwwrr.|rrrrrrrrrrr|r.r.r.r.r.r|.....s.....|.....s.....|....ss.....",
 	"wand":       "y.y|.y.|yb.|..b|...b",
 	"coin":       ".yy.|ywyy|yyyy|.yy.",
 	"snowball":   ".kkk.|kwwwk|kwwwk|kwwsk|.kkk.",
@@ -255,6 +255,11 @@ var sprites = map[string]string{
 func Item(img *image.RGBA, name string, x, y, t int) {
 	place(img, prop{name, x, y, "bob"}, 0, t)
 }
+
+var worn = map[string]bool{"phones": true, "nightcap": true, "pacifier": true, "skate": true, "hands": true}
+
+// capRow seats the nightcap on each head.
+var capRow = map[string]int{"baby": 9, "child": 9, "teen": 6, "adult": 5, "elder": 7}
 
 // place puts a sprite on the picture, moving it along its path at tick t.
 func place(img *image.RGBA, p prop, i, t int) {
@@ -286,6 +291,20 @@ func place(img *image.RGBA, p prop, i, t int) {
 			rows[r] = strings.Repeat(".", min(cut, len(rows[r]))) + rows[r][min(cut, len(rows[r])):]
 		}
 	}
+	solid := func(dx, dy int) bool {
+		if dy < 0 || dy >= len(rows) || dx < 0 || dx >= len(rows[dy]) {
+			return false
+		}
+		_, ok := palette[rows[dy][dx]]
+		return ok
+	}
+	for dy := -1; dy <= len(rows); dy++ { // a dark edge, so pale things show
+		for dx := -1; dx <= len(rows[0]); dx++ {
+			if !solid(dx, dy) && (solid(dx-1, dy) || solid(dx+1, dy) || solid(dx, dy-1) || solid(dx, dy+1)) && image.Pt(x+dx, y+dy).In(img.Rect) {
+				img.SetRGBA(x+dx, y+dy, ink)
+			}
+		}
+	}
 	for dy, row := range rows {
 		for dx := range len(row) {
 			if c, ok := palette[row[dx]]; ok && image.Pt(x+dx, y+dy).In(img.Rect) {
@@ -306,6 +325,10 @@ func shift(img *image.RGBA, move string, t int) *image.RGBA {
 		dx = int(math.Round(2 * math.Sin(float64(t)/12)))
 	case "shake":
 		dx = t/4%2*2 - 1
+	case "no": // a slow, wide head shake
+		dx = t/8%2*4 - 2
+	case "wobble":
+		dx = int(math.Round(3 * math.Sin(float64(t)/6)))
 	case "nod":
 		dy = t / 30 % 2
 	case "flip":

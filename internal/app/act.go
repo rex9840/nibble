@@ -24,7 +24,7 @@ func (g *game) perform(action, activity string, ticks int) {
 	}
 	g.action, g.scene, g.recent = action, list[i], list[i]
 	g.sceneStart, g.actionEnd = g.frame, g.frame+ticks
-	if activity == "surprise" || activity == "burst" {
+	if g.skin == nil && (activity == "surprise" || activity == "burst") { // skins show no scenes
 		g.collect(g.scene)
 	}
 }

@@ -21,6 +21,11 @@ curl -fsSL https://raw.githubusercontent.com/rex9840/nibble/main/install.sh | sh
 irm https://raw.githubusercontent.com/rex9840/nibble/main/install.ps1 | iex
 ```
 
+**New to the terminal?**
+1. Open it: on Windows press Start, type `PowerShell`, press Enter. On Linux press `Ctrl`+`Alt`+`T`. On a Mac open **Terminal**.
+2. Copy the line above, paste it (`Ctrl`+`Shift`+`V` on Linux, right-click in PowerShell) and press Enter.
+3. **Right-click the egg** to see the menu.
+
 Then start **Nibble** from your app menu or Start menu. No administrator rights needed.
 Both scripts download the [latest release](https://github.com/rex9840/nibble/releases/latest) and check it against its `SHA256SUMS`.
 To update, right-click Nibble → **options** → **update**, then quit and reopen it. Running the install line again also works.
@@ -55,23 +60,23 @@ go run .        # try it
 
 | Do | What happens |
 |---|---|
-| Right-click | Menu |
+| Right-click | Menu; **Esc** or **back** goes back, and the wheel scrolls the diary |
 | Click the pet | Pat |
 | Drag the pet | Pick it up; let go and it falls |
 | Special day | Click the three things around the pet to celebrate; it stays open until the next one |
 | **collection** | Stickers for surprises seen and special days played |
-| **extras** off | No random surprises (under **options**) |
+| **magic** off | No random surprises (under **options**) |
 | Leave it for 2 minutes | It plays by itself, in ways that suit its age |
 | **calendar** | Its own month: one of your hours is one of its days, with special days to celebrate |
 | **focus** | It sits still and silent while you work, and its needs pause |
 | Break | It chimes, gets a treat and strolls; afterwards it asks for nothing for 5 minutes |
-| **snooze** | 5 more quiet minutes, no penalty |
+| **5 more min** | 5 more quiet minutes, no penalty |
 | **fetch** | Click along the bottom of the screen to throw a ball; hold longer to throw hard and it comes round the other side; three catches end it |
 | Focus sessions | 1 earns a bow, 5 a cap, 15 a crown |
-| **options** | sound, moods, harsh, plain, hat, extras, rename (type up to 10 characters, Enter), update |
+| **options** | sound, moods, can die, pet, hat, magic, big (larger window and text), rename (type up to 10 characters, Enter), update |
 | **moods** off | It never looks sad or sick and never asks for anything |
-| **harsh** on | Lets neglect end its life. Off by default |
-| **plain** on | No pet, only a small timer. Click it to start or stop |
+| **can die yes** | Lets neglect end its life. Off by default |
+| **pet off** | No pet, only a small timer. Click it to start or stop |
 
 Flags: `-focus 25` and `-break 5` (minutes), `-fast` (a whole life in 10 minutes, separate save), `-skin folder`,
 `-clickthrough` (clicks pass through, focus and breaks repeat on their own; stop it with `pkill nibble`, or Task Manager on Windows).

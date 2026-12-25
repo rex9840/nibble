@@ -75,3 +75,27 @@ func TestMessagesFitTheWindow(t *testing.T) {
 		}
 	}
 }
+
+func TestPages(t *testing.T) {
+	if escape("diary") != "menu" || escape("menu") != "" {
+		t.Error("escape")
+	}
+	g := &game{p: pet.New(1, "")}
+	g.turn(1)
+	if g.scroll != 0 {
+		t.Error("scrolled above the newest")
+	}
+	g.older = true
+	g.turn(-1)
+	g.older = false
+	g.turn(-1)
+	if g.scroll != 1 {
+		t.Error("scrolled past the oldest:", g.scroll)
+	}
+	if got := hint("gift", false); got != "rare surprise" {
+		t.Error(got)
+	}
+	if got := hint("snow day", false); got != "special day" {
+		t.Error(got)
+	}
+}

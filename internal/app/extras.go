@@ -30,12 +30,12 @@ var tunes = map[string][]float64{
 func (g *game) tune(name string) { g.beep(tunes[name]...) }
 
 // targets are where a special day's three things appear, in pet pixels.
-var targets = []image.Point{{1, 3}, {23, 2}, {1, 17}}
+var targets = []image.Point{{1, 3}, {23, 2}, {0, 14}}
 
 // favours is what to click on each special day.
 var favours = map[string]string{
 	"birthday": "cake", "balloon day": "balloon", "splash day": "bubble", "picnic": "riceball", "rainbow day": "spark",
-	"snow day": "snowball", "star night": "star", "friend visit": "mouse", "gift day": "gift", "fireworks": "burst",
+	"snow day": "snowball", "star night": "star", "friend visit": "heart", "gift day": "gift", "fireworks": "burst",
 }
 
 // offerFor is the least time a special day stays open. It matters with -fast,
@@ -56,7 +56,7 @@ func (g *game) open() (name, key string) {
 func (g *game) special() (name, today string) {
 	p := g.p
 	name, today = g.open()
-	if p.Stage == 0 || p.Dead || p.Asleep || p.Plain || g.focus.phase == "focus" || g.fetch != nil || g.panel != "" || p.Played == today {
+	if g.ghost || p.Stage == 0 || p.Dead || p.Asleep || p.Plain || g.focus.phase == "focus" || g.fetch != nil || g.panel != "" || p.Played == today {
 		return "", today
 	}
 	return name, today
@@ -74,7 +74,7 @@ func (g *game) pop(x, y int) bool {
 	}
 	at := image.Pt((x-(g.w-petW)/2)/scale, (y-(g.h-petW))/scale)
 	for i, t := range targets {
-		if g.popped[i] || !at.In(image.Rect(t.X-1, t.Y-1, t.X+9, t.Y+9)) {
+		if g.popped[i] || !at.In(image.Rect(t.X-1, t.Y-1, t.X+8, t.Y+9)) {
 			continue
 		}
 		g.popped[i] = true
@@ -108,6 +108,8 @@ func (g *game) drawTargets(screen *ebiten.Image) {
 	}
 	layer := ebiten.NewImageFromImage(img)
 	defer layer.Deallocate()
+	art.Rim(img)
+	layer.WritePixels(img.Pix)
 	op := &ebiten.DrawImageOptions{}
 	op.GeoM.Scale(scale, scale)
 	op.GeoM.Translate(float64(g.w-petW)/2, float64(g.h-petW))
@@ -132,6 +134,17 @@ func (g *game) collect(name string) {
 	}
 }
 
+// hint names a sticker, or says how to get one not seen yet.
+func hint(name string, seen bool) string {
+	switch {
+	case seen:
+		return name
+	case len(art.Scenes(name, "")) > 0: // only special days name an activity
+		return "special day"
+	}
+	return "rare surprise"
+}
+
 const cell, columns = 34, 5
 
 // drawCollection is a sticker page: a picture for each one seen, else "?".
@@ -148,8 +161,8 @@ func (g *game) drawCollection(s *ebiten.Image) {
 		x, y := 5+i%columns*cell, menuTop+22+i/columns*cell
 		seen := slices.Contains(g.p.Seen, name)
 		card(s, x, y, cell-2, cell-2, plum, plum)
-		if seen && (image.Point{mx, my}).In(image.Rect(x, y, x+cell, y+cell)) {
-			title = name
+		if (image.Point{mx, my}).In(image.Rect(x, y, x+cell-2, y+cell-2)) {
+			title = hint(name, seen)
 		}
 		if !seen {
 			write(s, "?", x+13, y+9, lilac)

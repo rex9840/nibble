@@ -46,9 +46,25 @@ func Draw(l Look) *image.RGBA {
 		return body(l, scene{})
 	}
 	l.Action = "scene"
-	img := shift(body(l, sc), sc.move, l.Frame)
+	for _, p := range sc.props {
+		if p.sprite == "phones" || p.sprite == "nightcap" {
+			l.Hat = "" // one thing on the head at a time
+		}
+	}
+	pet := body(l, sc)
 	for i, p := range sc.props {
-		place(img, p, i, l.Frame)
+		if worn[p.sprite] { // moves with the pet
+			if p.sprite == "nightcap" {
+				p.y = capRow[l.Stage]
+			}
+			place(pet, p, i, l.Frame)
+		}
+	}
+	img := shift(pet, sc.move, l.Frame)
+	for i, p := range sc.props {
+		if !worn[p.sprite] {
+			place(img, p, i, l.Frame)
+		}
 	}
 	return img
 }
@@ -237,6 +253,9 @@ func body(l Look, sc scene) *image.RGBA {
 		l.Gaze = -1
 	case "right":
 		l.Gaze = 1
+	}
+	if l.Stage == "elder" && sc.eyes == "joy" {
+		sc.eyes = "closed" // ^ ^ inside spectacles reads as dizzy
 	}
 	lx, rxe, ey := 10+l.Gaze, 19+l.Gaze, cy-1
 	blink := l.Frame%150 < 8
@@ -473,6 +492,20 @@ func body(l Look, sc scene) *image.RGBA {
 	if l.Dirty {
 		for _, d := range [][2]int{{2, 0}, {1, 1}, {2, 1}, {3, 1}, {0, 2}, {1, 2}, {2, 2}, {3, 2}, {4, 2}} {
 			set(1+d[0], 27+d[1], brown)
+		}
+	}
+	return img
+}
+
+// Rim puts a soft light edge around everything drawn, so the dark outline
+// still shows on a dark desktop.
+func Rim(img *image.RGBA) *image.RGBA {
+	solid := func(x, y int) bool { return image.Pt(x, y).In(img.Rect) && img.RGBAAt(x, y).A == 255 }
+	for y := range img.Rect.Dy() {
+		for x := range img.Rect.Dx() {
+			if img.RGBAAt(x, y).A == 0 && (solid(x-1, y) || solid(x+1, y) || solid(x, y-1) || solid(x, y+1)) {
+				img.SetRGBA(x, y, color.RGBA{170, 165, 190, 190})
+			}
 		}
 	}
 	return img

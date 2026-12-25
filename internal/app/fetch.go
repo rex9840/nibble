@@ -69,16 +69,17 @@ func (f *fetch) over() bool { return f.caught >= catches || f.idle > fetchIdle }
 func (g *game) startFetch() {
 	x, _ := ebiten.WindowPosition()
 	mw, mh := ebiten.Monitor().Size()
-	g.fetch = &fetch{pet: float64(x + g.w/2)}
-	g.w, g.h = mw, smallH
-	ebiten.SetWindowSize(g.w, g.h)
-	ebiten.SetWindowPosition(0, mh-g.h-floor)
+	k := float64(g.zoom(300)) / 300
+	g.fetch = &fetch{pet: float64(x+g.zoom(g.w)/2) / k}
+	g.w, g.h = int(float64(mw)/k), smallH
+	ebiten.SetWindowSize(mw, g.zoom(g.h))
+	ebiten.SetWindowPosition(0, mh-g.zoom(g.h)-floor)
 }
 
 func (g *game) endFetch() {
 	_, y := ebiten.WindowPosition()
 	mw, _ := ebiten.Monitor().Size()
-	x := max(0, min(mw-smallW, int(around(g.fetch.pet, float64(g.w)))-smallW/2))
+	x := max(0, min(mw-g.zoom(smallW), g.zoom(int(around(g.fetch.pet, float64(g.w)))-smallW/2)))
 	switch {
 	case g.fetch.caught >= catches:
 		g.perform("play", "win", 300)
@@ -88,7 +89,7 @@ func (g *game) endFetch() {
 		g.tune("lose")
 	}
 	g.fetch, g.w, g.h = nil, smallW, smallH
-	ebiten.SetWindowSize(g.w, g.h)
+	ebiten.SetWindowSize(g.zoom(g.w), g.zoom(g.h))
 	ebiten.SetWindowPosition(x, y)
 }
 
@@ -111,7 +112,7 @@ func (g *game) updateFetch() {
 		g.happyUntil = g.frame + 60
 		g.beep(784, 1047)
 	}
-	if f.over() && g.frame >= g.happyUntil || inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonRight) {
+	if f.over() && g.frame >= g.happyUntil || inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonRight) || inpututil.IsKeyJustPressed(ebiten.KeyEscape) {
 		g.endFetch()
 	}
 }
@@ -138,7 +139,7 @@ func (g *game) drawFetch(screen *ebiten.Image) {
 		card(screen, x, 4, 60, 10, night, paper)
 		box(screen, x+2, 6, int(56*power(f.charge)), 6, rosy)
 	} else if !f.out && !f.over() {
-		say := "click to throw, hold to throw hard"
+		say := "click: throw, hold: throw hard, right-click: stop"
 		w := len(say)*7 + 14
 		x := max(0, min(g.w-w, int(pet)-w/2))
 		card(screen, x, 0, w, 19, night, paper)
