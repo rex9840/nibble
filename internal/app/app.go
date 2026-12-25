@@ -134,7 +134,7 @@ func (g *game) items() []string {
 		if p.Harsh {
 			die = "can die yes"
 		}
-		return []string{onOff("sound", !p.Mute), onOff("moods", !p.NoMoods), die, onOff("pet", !p.Plain), onOff("hat", !p.NoHat), onOff("magic", !p.NoSurprises), onOff("big", p.Big), "rename", "update", "back"}
+		return []string{onOff("sound", !p.Mute), onOff("moods", !p.NoMoods), die, onOff("pet", !p.Plain), onOff("hat", !p.NoHat), onOff("magic", !p.NoSurprises), onOff("big", !p.Small), "rename", "update", "back"}
 	}
 	focus := "focus"
 	switch g.focus.phase {
@@ -217,7 +217,7 @@ func (g *game) choose(item string) bool {
 	case "hat":
 		g.p.NoHat = !g.p.NoHat
 	case "big":
-		g.p.Big = !g.p.Big
+		g.p.Small = !g.p.Small
 	case "pet":
 		g.p.Plain = !g.p.Plain
 		g.action, g.scene = "", ""
@@ -244,7 +244,7 @@ func (g *game) act(item string) {
 		g.p, g.logged = pet.New(old.Generation+1, old.Heir()), 0
 		g.offer, g.popDay = "", ""
 		g.p.Mute, g.p.NoMoods, g.p.Harsh, g.p.Plain, g.p.NoHat = old.Mute, old.NoMoods, old.Harsh, old.Plain, old.NoHat
-		g.p.NoSurprises, g.p.Seen, g.p.Big = old.NoSurprises, old.Seen, old.Big
+		g.p.NoSurprises, g.p.Seen, g.p.Small = old.NoSurprises, old.Seen, old.Small
 	default:
 		do := item
 		switch item {
@@ -326,12 +326,12 @@ func (g *game) resize() {
 	case g.p.Plain:
 		w, h = smallW, plainH
 	}
-	if w == g.w && h == g.h && g.big == g.p.Big {
+	if w == g.w && h == g.h && g.big != g.p.Small {
 		return
 	}
 	x, y := ebiten.WindowPosition()
 	oldW, oldH := g.zoom(g.w), g.zoom(g.h)
-	g.w, g.h, g.big = w, h, g.p.Big
+	g.w, g.h, g.big = w, h, !g.p.Small
 	ebiten.SetWindowSize(g.zoom(w), g.zoom(h))
 	mw, _ := ebiten.Monitor().Size()
 	ebiten.SetWindowPosition(max(0, min(mw-g.zoom(w), x+(oldW-g.zoom(w))/2)), max(0, y+oldH-g.zoom(h)))
@@ -767,7 +767,7 @@ func Run() {
 	ebiten.SetWindowMousePassthrough(g.ghost)
 	ebiten.SetWindowIcon([]image.Image{iconImage(128)})
 	ebiten.SetWindowTitle("Nibble")
-	g.big = g.p.Big
+	g.big = !g.p.Small
 	ebiten.SetWindowSize(g.zoom(g.w), g.zoom(g.h))
 	ebiten.SetWindowDecorated(false)
 	ebiten.SetWindowFloating(true)
@@ -775,7 +775,9 @@ func Run() {
 	width, height := ebiten.Monitor().Size()
 	ebiten.SetWindowPosition(width-g.zoom(openW)-40, height-g.zoom(g.h)-floor)
 	if err := ebiten.RunGameWithOptions(g, &ebiten.RunGameOptions{X11ClassName: "Nibble", X11InstanceName: "nibble", ScreenTransparent: true, InitUnfocused: true}); err != nil {
-		log.Fatal(err)
+		log.Println(err) // first, as the message box waits
+		alert("Nibble could not start:\n\n" + err.Error() + "\n\nUpdating your graphics driver may help.")
+		os.Exit(1)
 	}
 	g.save()
 }

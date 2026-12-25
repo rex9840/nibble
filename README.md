@@ -73,7 +73,7 @@ go run .        # try it
 | **5 more min** | 5 more quiet minutes, no penalty |
 | **fetch** | Click along the bottom of the screen to throw a ball; hold longer to throw hard and it comes round the other side; three catches end it |
 | Focus sessions | 1 earns a bow, 5 a cap, 15 a crown |
-| **options** | sound, moods, can die, pet, hat, magic, big (larger window and text), rename (type up to 10 characters, Enter), update |
+| **options** | sound, moods, can die, pet, hat, magic, big (larger window and text, on by default), rename (type up to 10 characters, Enter), update |
 | **moods** off | It never looks sad or sick and never asks for anything |
 | **can die yes** | Lets neglect end its life. Off by default |
 | **pet off** | No pet, only a small timer. Click it to start or stop |

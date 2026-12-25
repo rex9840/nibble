@@ -296,6 +296,9 @@ func (g *game) drawName(s *ebiten.Image) {
 // drawPlain is the whole window in plain-timer mode: no pet.
 func (g *game) drawPlain(s *ebiten.Image) {
 	say := "click: focus"
+	if g.frame/180%2 == 1 {
+		say = "right: menu"
+	}
 	switch g.focus.phase {
 	case "focus":
 		say = fmt.Sprintf("%d min", int(time.Since(g.focus.start).Minutes()))
