@@ -11,6 +11,7 @@ import (
 	"log"
 	"net"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"time"
@@ -87,7 +88,7 @@ type game struct {
 }
 
 func (g *game) beep(freqs ...float64) {
-	if g.p.Mute {
+	if g.p.Mute || g.sound == nil {
 		return
 	}
 	var buf []byte
@@ -684,6 +685,20 @@ func single(sock string) (net.Listener, error) {
 	return net.Listen("unix", sock)
 }
 
+// noSound is set for a restart after the sound device failed.
+const noSound = "NIBBLE_NOSOUND"
+
+func restartSilent() error {
+	exe, err := os.Executable()
+	if err != nil {
+		return err
+	}
+	cmd := exec.Command(exe, os.Args[1:]...)
+	cmd.Env = append(os.Environ(), noSound+"=1")
+	cmd.Stderr = os.Stderr
+	return cmd.Start()
+}
+
 // load reads the save file; a missing one starts a new egg.
 func load(path string) (*pet.Pet, error) {
 	b, err := os.ReadFile(path)
@@ -725,7 +740,10 @@ func Run() {
 	minutes := func(m float64) time.Duration { return time.Duration(m * float64(time.Minute)) }
 	g := &game{speed: 1, path: filepath.Join(dir, "save.json"), dir: -1, w: smallW, h: smallH,
 		focus: timer{focusFor: minutes(*focusMin), restFor: minutes(*breakMin), snoozeFor: minutes(5)},
-		sound: audio.NewContext(rate), last: time.Now()}
+		last: time.Now()}
+	if os.Getenv(noSound) == "" {
+		g.sound = audio.NewContext(rate)
+	}
 	if *fast {
 		g.speed, g.path = pet.FastScale, filepath.Join(dir, "fast.json")
 	}
@@ -776,6 +794,15 @@ func Run() {
 	ebiten.SetWindowPosition(width-g.zoom(openW)-40, height-g.zoom(g.h)-floor)
 	if err := ebiten.RunGameWithOptions(g, &ebiten.RunGameOptions{X11ClassName: "Nibble", X11InstanceName: "nibble", ScreenTransparent: true, InitUnfocused: true}); err != nil {
 		log.Println(err) // first, as the message box waits
+		// a missing or unplugged sound device stops the engine, so start
+		// again without sound
+		if g.sound != nil && strings.HasPrefix(err.Error(), "audio:") {
+			g.save()
+			lock.Close()
+			if err = restartSilent(); err == nil {
+				return
+			}
+		}
 		alert("Nibble could not start:\n\n" + err.Error() + "\n\nUpdating your graphics driver may help.")
 		os.Exit(1)
 	}
