@@ -98,8 +98,8 @@ func (g *game) drawMenu(s *ebiten.Image) {
 	if p.Plain {
 		stats = nil
 	} else {
-		month, n := pet.Date(p.Age)
-		day := fmt.Sprintf("%d %.3s", n, month)
+		_, n := pet.Date(p.Age)
+		day := fmt.Sprintf("day %d", n)
 		write(s, day, openW-pad-7*len(day), menuTop+4, lilac)
 	}
 
