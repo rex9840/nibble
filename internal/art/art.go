@@ -15,7 +15,8 @@ type Look struct {
 	Dirty             bool
 	Action            string // "", walk, eat, play, yawn, held, land
 	Gaze              int    // eyes: -1 left, 1 right
-	Hat               string // "", bow, cap, crown
+	Hat               string // "", bow, cap, crown, santa
+	Scene             string // a performance from Scenes; Frame then counts from its start
 }
 
 var (
@@ -40,6 +41,20 @@ var (
 )
 
 func Draw(l Look) *image.RGBA {
+	sc, ok := scenes[l.Scene]
+	if !ok || l.Mood == "dead" {
+		return body(l, scene{})
+	}
+	l.Action = "scene"
+	img := shift(body(l, sc), sc.move, l.Frame)
+	for i, p := range sc.props {
+		place(img, p, i, l.Frame)
+	}
+	return img
+}
+
+// body draws the pet itself, wearing the face of the scene.
+func body(l Look, sc scene) *image.RGBA {
 	img := image.NewRGBA(image.Rect(0, 0, Size, Size))
 	set := func(x, y int, c color.RGBA) { img.SetRGBA(x, y, c) }
 	beat := l.Frame / 20 % 2 // slow two-frame idle
@@ -120,6 +135,9 @@ func Draw(l Look) *image.RGBA {
 	}
 	if l.Mood == "sick" {
 		fill = color.RGBA{185, 195, 165, 255}
+	}
+	if sc.move == "puff" && l.Frame/15%2 == 0 {
+		rx, ry = rx+1.5, ry-1
 	}
 	switch {
 	case l.Action == "held": // dangling in the air
@@ -214,19 +232,52 @@ func Draw(l Look) *image.RGBA {
 	dots(white, 15-int(rx)/2, cy-int(ry)/2-1, [2]int{0, 0}, [2]int{1, 0}, [2]int{0, 1})
 
 	// face: big low eyes and rosy cheeks
+	switch sc.eyes {
+	case "left":
+		l.Gaze = -1
+	case "right":
+		l.Gaze = 1
+	}
 	lx, rxe, ey := 10+l.Gaze, 19+l.Gaze, cy-1
 	blink := l.Frame%150 < 8
 	for _, x := range []int{lx, rxe} {
 		switch {
-		case l.Mood == "sleep" || l.Action == "yawn" || blink && l.Action != "held":
+		case sc.eyes == "closed":
 			dots(ink, x, ey+2, [2]int{0, 0}, [2]int{1, 0}, [2]int{2, 0})
-		case l.Mood == "sick":
+		case sc.eyes == "joy": // ^ ^
+			dots(ink, x, ey+1, [2]int{0, 1}, [2]int{1, 0}, [2]int{2, 1})
+		case sc.eyes == "dizzy":
+			dots(ink, x, ey, [2]int{0, 0}, [2]int{2, 0}, [2]int{1, 1}, [2]int{0, 2}, [2]int{2, 2})
+		case sc.eyes == "cry": // squeezed shut, with streams
+			dots(ink, x, ey+1, [2]int{0, 0}, [2]int{1, 1}, [2]int{2, 0})
+			for dy := 3; dy < 9; dy++ {
+				c := palette['u']
+				if (dy+l.Frame/4)%3 == 0 {
+					c = white
+				}
+				dots(c, x, ey+dy, [2]int{0, 0}, [2]int{1, 0})
+			}
+		case sc.eyes == "" && (l.Mood == "sleep" || l.Action == "yawn" || blink && l.Action != "held"):
+			dots(ink, x, ey+2, [2]int{0, 0}, [2]int{1, 0}, [2]int{2, 0})
+		case sc.eyes == "" && l.Mood == "sick":
 			dots(ink, x, ey, [2]int{0, 0}, [2]int{1, 1}, [2]int{2, 2})
 		default:
 			for dy := range 4 { // tall oval with a big and a small glint
 				dots(ink, x, ey+dy, [2]int{0, 0}, [2]int{1, 0}, [2]int{2, 0})
 			}
 			dots(white, x, ey, [2]int{0, 0}, [2]int{1, 0}, [2]int{0, 1}, [2]int{1, 1}, [2]int{2, 3})
+			switch sc.eyes {
+			case "teary": // welling up
+				dots(palette['u'], x, ey+3, [2]int{0, 0}, [2]int{1, 0}, [2]int{2, 0}, [2]int{0, 1})
+			case "wide":
+				dots(ink, x, ey-1, [2]int{0, 0}, [2]int{1, 0}, [2]int{2, 0})
+			case "angry":
+				inner := 2
+				if x == rxe {
+					inner = 0
+				}
+				dots(ink, x, ey-2, [2]int{1, 0}, [2]int{inner, 1}, [2]int{2 - inner, -1})
+			}
 		}
 	}
 	cheek := ey + 4
@@ -245,7 +296,38 @@ func Draw(l Look) *image.RGBA {
 	default: // small smile
 		dots(ink, 14, my, [2]int{0, 0}, [2]int{1, 1}, [2]int{2, 1}, [2]int{3, 0})
 	}
-	if adult && l.Form == "grump" {
+	if sc.mouth != "" {
+		for y := my - 1; y <= my+2; y++ {
+			for x := 13; x <= 18; x++ {
+				set(x, y, fill)
+			}
+		}
+	}
+	switch sc.mouth {
+	case "open":
+		dots(ink, 14, my, [2]int{0, 0}, [2]int{1, 0}, [2]int{2, 0}, [2]int{3, 0}, [2]int{0, 1}, [2]int{3, 1}, [2]int{1, 2}, [2]int{2, 2})
+		dots(pink, 15, my+1, [2]int{0, 0}, [2]int{1, 0})
+	case "o":
+		dots(ink, 15, my, [2]int{0, 0}, [2]int{1, 0}, [2]int{0, 1}, [2]int{1, 1})
+	case "tongue":
+		dots(ink, 14, my, [2]int{0, 0}, [2]int{1, 0}, [2]int{2, 0}, [2]int{3, 0})
+		dots(pink, 16, my+1, [2]int{0, 0}, [2]int{1, 0}, [2]int{0, 1}, [2]int{1, 1})
+	case "chew":
+		if l.Frame/8%2 == 0 {
+			dots(ink, 15, my, [2]int{0, 0}, [2]int{1, 0}, [2]int{0, 1}, [2]int{1, 1})
+		} else {
+			dots(ink, 14, my, [2]int{1, 0}, [2]int{2, 0})
+		}
+	case "pout":
+		dots(ink, 15, my, [2]int{0, 0}, [2]int{1, 0})
+		dots(blush, lx-1, cheek, [2]int{0, -1}, [2]int{1, -1}, [2]int{2, 0})
+		dots(blush, rxe+2, cheek, [2]int{0, -1}, [2]int{1, -1}, [2]int{-1, 0})
+	case "flat":
+		dots(ink, 14, my, [2]int{0, 1}, [2]int{1, 0}, [2]int{2, 0}, [2]int{3, 1})
+	case "grin":
+		dots(ink, 14, my, [2]int{0, 0}, [2]int{1, 1}, [2]int{2, 1}, [2]int{3, 0})
+	}
+	if adult && l.Form == "grump" && sc.eyes == "" {
 		// cross little brows and one fang
 		dots(ink, lx, ey-3, [2]int{0, 0}, [2]int{1, 1}, [2]int{2, 1})
 		dots(ink, rxe, ey-3, [2]int{2, 0}, [2]int{1, 1}, [2]int{0, 1})
@@ -346,6 +428,14 @@ func Draw(l Look) *image.RGBA {
 		}
 	}
 	switch l.Hat {
+	case "santa":
+		red := palette['r']
+		mirror(red, top-3, 0, 1)
+		mirror(red, top-2, 0, 1, 2)
+		mirror(red, top-1, 0, 1, 2, 3)
+		mirror(white, top, 0, 1, 2, 3, 4, 5)
+		mirror(ink, top+1, 0, 1, 2, 3, 4, 5)
+		dots(white, 18, top-4, [2]int{0, 0}, [2]int{1, 0}, [2]int{0, 1}, [2]int{1, 1})
 	case "bow":
 		for row := range 4 {
 			mirror(pink, top-2+row, 2, 3, 4)

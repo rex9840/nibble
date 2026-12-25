@@ -56,6 +56,8 @@ go run .        # try it
 | Right-click | Menu |
 | Click the pet | Pat |
 | Drag the pet | Pick it up; let go and it falls |
+| Leave it for 2 minutes | It plays by itself, in ways that suit its age |
+| **calendar** | Its own month: one of your hours is one of its days, with special days to celebrate |
 | **focus** | It sits still and silent while you work, and its needs pause |
 | Break | It chimes, gets a treat and strolls; afterwards it asks for nothing for 5 minutes |
 | **snooze** | 5 more quiet minutes, no penalty |

@@ -79,6 +79,12 @@ func (g *game) endFetch() {
 	_, y := ebiten.WindowPosition()
 	mw, _ := ebiten.Monitor().Size()
 	x := max(0, min(mw-smallW, int(around(g.fetch.pet, float64(g.w)))-smallW/2))
+	switch {
+	case g.fetch.caught >= catches:
+		g.perform("play", "win", 300)
+	case !g.p.NoMoods:
+		g.perform("lose", "lose", 240)
+	}
 	g.fetch, g.w, g.h = nil, smallW, smallH
 	ebiten.SetWindowSize(g.w, g.h)
 	ebiten.SetWindowPosition(x, y)

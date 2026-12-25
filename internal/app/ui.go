@@ -31,7 +31,7 @@ const (
 	btnH     = 17
 	btnW     = (openW - 2*pad - 4) / 2
 	menuTop  = 0
-	menuH    = 180
+	menuH    = 199
 	btnTop   = menuTop + 80
 	diaryMax = 9 // text lines
 )
@@ -98,7 +98,8 @@ func (g *game) drawMenu(s *ebiten.Image) {
 	if p.Plain {
 		stats = nil
 	} else {
-		day := fmt.Sprintf("d%d", int(p.Age/86400)+1)
+		month, n := pet.Date(p.Age)
+		day := fmt.Sprintf("%d %.3s", n, month)
 		write(s, day, openW-pad-7*len(day), menuTop+4, lilac)
 	}
 
@@ -134,7 +135,8 @@ func (g *game) drawDiary(s *ebiten.Image) {
 	// newest entries first, so the latest is never cut off
 	for i := len(g.p.Log) - 1; i >= 0; i-- {
 		e := g.p.Log[i]
-		entry := []line{{fmt.Sprintf("Day %d", int(e.Age/86400)+1), sunny}}
+		month, n := pet.Date(e.Age)
+		entry := []line{{fmt.Sprintf("%s %d", month, n), sunny}}
 		for _, t := range wrap(e.Text, 22) {
 			entry = append(entry, line{t, paper})
 		}
@@ -150,6 +152,36 @@ func (g *game) drawDiary(s *ebiten.Image) {
 	for i, l := range lines {
 		write(s, l.text, pad+2, y+21+i*13, l.c)
 	}
+}
+
+// drawCalendar shows the pet's month: today in gold, special days in pink.
+func (g *game) drawCalendar(s *ebiten.Image) {
+	const cw, ch, h = 23, 17, 140
+	month, today := pet.Date(g.p.Age)
+	y := menuH - h
+	card(s, 2, y, openW-4, h-2, lilac, night)
+	title := month + " (1 day = 1h)"
+	write(s, title, (openW-7*len(title))/2, y+5, lilac)
+	for d := 1; d <= pet.MonthDays; d++ {
+		cx, cy := 9+(d-1)%7*cw, y+23+(d-1)/7*ch
+		bg, ink := plum, paper
+		switch {
+		case d == today:
+			bg, ink = sunny, night
+		case pet.Specials[d] != "":
+			bg, ink = rosy, night
+		}
+		card(s, cx, cy, cw-2, ch-2, bg, bg)
+		n := fmt.Sprint(d)
+		write(s, n, cx+(cw-2-7*len(n))/2, cy+1, ink)
+	}
+	name, in := pet.NextSpecial(today)
+	when := "today:"
+	if in > 0 {
+		when = fmt.Sprintf("in %d days:", in)
+	}
+	write(s, when, pad, y+96, sunny)
+	write(s, name, pad, y+112, paper)
 }
 
 // bubble says what Nibble wants most.
