@@ -10,110 +10,136 @@ import (
 )
 
 const (
-	bushes   = 5
-	bushHalf = 46 // half a bush's width
-	bushTall = 68
 	finds    = 3
-	seekIdle = 30 * 60 // ticks without a click before the game ends
-	cheer    = 100     // ticks the pet shows itself after being found
+	scamper  = 5       // window px per tick while running to a spot
+	giveUp   = 60 * 60 // ticks hidden before it comes out by itself
+	cheer    = 120     // ticks it celebrates being found
 	peekUp   = -38     // how high it pops above its bush to look out
-	sunk     = 14      // and how low it ducks to hide
+	ducked   = 14      // and how low it ducks to hide
+	apart    = 250     // the next hiding place is at least this far away
+	calltime = 4 * 60  // ticks between one call for attention and the next
 )
 
-// seek is hide and seek: the pet hides behind one of the bushes in a
-// screen-wide strip, peeks out now and then, and is clicked to be found.
-// Positions are in picture units.
+const (
+	running = iota // on the way to a hiding place
+	hidden
+	found
+	homing // on the way back to where the game began
+)
+
+// calls are what it says from under the bush to be noticed.
+var calls = []string{"psst!", "find me!", "over here!", "hehe!"}
+
+// seek is hide and seek: the pet runs somewhere on the screen, hides under a
+// bush, and calls until it is clicked. Positions are of the window.
 type seek struct {
-	spot          int // the bush it is behind
-	found, misses int
-	ticks, idle   int
-	shown         int // ticks left of showing itself
-	rustle, shook int // ticks left of a wrong bush shaking, and which
+	phase, ticks, found int
+	x, y                int // where it is heading
+	homeX, homeY        int
 }
 
-// bushX is the middle of bush i in a strip w wide.
-func bushX(i, w int) int { return (2*i + 1) * w / (2 * bushes) }
+// move takes one step from x, y towards the target and reports arrival.
+func (s *seek) move(x, y int) (int, int, bool) {
+	step := func(from, to int) int { return from + max(-scamper, min(scamper, to-from)) }
+	x, y = step(x, s.x), step(y, s.y)
+	return x, y, x == s.x && y == s.y
+}
 
-// bushAt is the bush under x, y, or -1.
-func bushAt(x, y, w, h int) int {
-	for i := range bushes {
-		if d := x - bushX(i, w); d >= -bushHalf && d <= bushHalf && y >= h-petW {
-			return i
+// spot picks a hiding place in a w x h area, well away from x, y if it can.
+func spot(x, y, w, h int) (int, int) {
+	var nx, ny int
+	for range 20 {
+		nx, ny = rand.IntN(max(1, w)), rand.IntN(max(1, h))
+		if dx, dy := nx-x, ny-y; dx*dx+dy*dy >= apart*apart {
+			break
 		}
 	}
-	return -1
+	return nx, ny
 }
 
-// look clicks bush i and reports whether the pet was behind it.
-func (s *seek) look(i int) bool {
-	s.idle = 0
-	if i != s.spot {
-		s.misses++
-		s.rustle, s.shook = 30, i
-		return false
-	}
-	s.found++
-	s.misses, s.shown = 0, cheer
-	return true
-}
+func (s *seek) to(phase int) { s.phase, s.ticks = phase, 0 }
 
-// step runs one tick; once the pet has shown itself it hides somewhere new.
-func (s *seek) step() {
-	s.ticks++
-	s.idle++
-	s.rustle = max(0, s.rustle-1)
-	if s.shown > 0 {
-		if s.shown--; s.shown == 0 && s.found < finds {
-			s.spot = (s.spot + 1 + rand.IntN(bushes-1)) % bushes
-			s.ticks = 0
-		}
+// find is a click on the hiding pet.
+func (s *seek) find() {
+	if s.phase == hidden {
+		s.found++
+		s.to(found)
 	}
 }
 
-func (s *seek) won() bool  { return s.found >= finds && s.shown == 0 }
-func (s *seek) over() bool { return s.won() || s.idle > seekIdle }
-
-// peek is how far the pet is moved down behind its bush: peekUp is looking out.
-// After two misses it stays up, so nobody is left stuck.
-func (s *seek) peek() int {
-	if s.misses >= 2 || s.ticks%180 < 70 {
-		return peekUp
-	}
-	return sunk
+// hideAgain sends it running to a new place.
+func (g *game) hideAgain() {
+	x, y := ebiten.WindowPosition()
+	mw, mh := ebiten.Monitor().Size()
+	g.seek.x, g.seek.y = spot(x, y, mw-g.zoom(smallW), mh-g.zoom(smallH)-floor)
+	g.seek.to(running)
 }
 
 func (g *game) startSeek() {
-	g.openStrip()
-	g.seek = &seek{spot: rand.IntN(bushes)}
+	x, y := ebiten.WindowPosition()
+	g.seek = &seek{homeX: x, homeY: y}
+	g.panel = ""
+	g.resize() // back to the pet's own window before running off
+	g.seek.homeX, g.seek.homeY = ebiten.WindowPosition()
+	g.hideAgain()
 }
 
-func (g *game) endSeek() {
+func (g *game) goHome() {
 	s := g.seek
-	at := bushX(s.spot, g.w)
-	g.seek = nil
-	g.closeStrip(float64(at))
-	if s.won() {
-		g.perform("play", "win", 300)
-		g.tune("win")
-	}
+	s.x, s.y = s.homeX, s.homeY
+	g.scene = ""
+	s.to(homing)
 }
 
 func (g *game) updateSeek() {
 	s := g.seek
-	s.step()
-	switch {
-	case s.over() || inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonRight) || inpututil.IsKeyJustPressed(ebiten.KeyEscape):
-		g.endSeek()
-	case inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) && s.shown == 0 && s.ticks > 24: // not the menu's double click
-		x, y := ebiten.CursorPosition()
-		if i := bushAt(x, y, g.w, g.h); i >= 0 {
-			if s.look(i) {
-				g.happyUntil = g.frame + cheer
-				g.perform("pat", "pat", cheer)
-				g.tune("pop")
-			} else {
-				g.beep(220)
-			}
+	s.ticks++
+	left := inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft)
+	if left {
+		g.touched = g.frame
+	}
+	if s.phase != homing && (inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonRight) || inpututil.IsKeyJustPressed(ebiten.KeyEscape)) {
+		g.goHome()
+	}
+	switch s.phase {
+	case running, homing:
+		g.action, g.actionEnd = "walk", g.frame+1
+		x, y := ebiten.WindowPosition()
+		x, y, there := s.move(x, y)
+		ebiten.SetWindowPosition(x, y)
+		if !there {
+			return
+		}
+		g.action = ""
+		if s.phase == running {
+			s.to(hidden)
+			g.tune("pop")
+			return
+		}
+		g.seek = nil
+		if s.found >= finds {
+			g.perform("play", "win", 300)
+			g.tune("win")
+		}
+	case hidden:
+		switch {
+		case left && s.ticks > 24:
+			s.find()
+			g.happyUntil = g.frame + cheer
+			g.perform("pat", "pat", cheer)
+			g.tune("pop")
+		case s.ticks > giveUp:
+			g.goHome()
+		case s.ticks%calltime == 0:
+			g.beep(988, 1319) // yoo-hoo
+		}
+	case found:
+		switch {
+		case s.ticks < cheer:
+		case s.found >= finds:
+			g.goHome()
+		default:
+			g.hideAgain()
 		}
 	}
 }
@@ -125,32 +151,30 @@ func (g *game) drawSeek(screen *ebiten.Image) {
 	op := &ebiten.DrawImageOptions{}
 	k := float64(petW) / float64(img.Bounds().Dx())
 	op.GeoM.Scale(k, k)
-	down := s.peek()
-	if s.shown > 0 {
-		down = 0
-	}
-	op.GeoM.Translate(float64(bushX(s.spot, g.w)-petW/2), float64(g.h-petW+down))
-	front := s.shown > 0 // found: it hops out in front
-	if !front {
-		screen.DrawImage(img, op)
-	}
-	for i := range bushes {
-		x := bushX(i, g.w)
-		if i == s.shook && s.rustle > 0 {
-			x += s.rustle/3%2*6 - 3
+	down, say := 0, ""
+	switch s.phase {
+	case hidden:
+		down = ducked
+		if s.ticks%180 < 70 {
+			down = peekUp
 		}
-		drawBush(screen, float32(x), float32(g.h))
-	}
-	if front {
-		screen.DrawImage(img, op)
-	}
-
-	say := "where am i? (right-click: stop)"
-	switch {
-	case s.shown > 0:
+		if s.ticks%calltime < 120 {
+			say = calls[s.ticks/calltime%len(calls)]
+		}
+	case found:
 		say = "you found me!"
-	case s.rustle > 0:
-		say = "not here!"
+	}
+	op.GeoM.Translate(float64(g.w-petW)/2, float64(g.h-petW+down))
+	screen.DrawImage(img, op)
+	if s.phase == hidden {
+		shake := 0
+		if s.ticks%90 < 16 { // the bush gives it away
+			shake = s.ticks/4%2*4 - 2
+		}
+		drawBush(screen, float32(g.w/2+shake), float32(g.h))
+	}
+	if say == "" {
+		return
 	}
 	w := len(say)*7 + 14
 	x := (g.w - w) / 2

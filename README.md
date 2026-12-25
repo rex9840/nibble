@@ -72,7 +72,9 @@ go run .        # try it
 | Break | It chimes, gets a treat and strolls; afterwards it asks for nothing for 5 minutes |
 | **5 more min** | 5 more quiet minutes, no penalty |
 | **fetch** | Click along the bottom of the screen to throw a ball; hold longer to throw hard and it comes round the other side; three catches end it |
-| **hide & seek** | Click the bush it is peeking from; three finds win. Right-click stops |
+| **hide & seek** | It runs off, hides under a bush somewhere on your screen and calls; click it three times to win. Right-click stops. Left alone, it sometimes starts this itself (**magic** off stops that) |
+| **follow** | It trots after your pointer and stays beside it. Click it to stop, or it gives up after a minute |
+| Attention | Bored or hungry, it sometimes trots over to your pointer to say hi (**magic** off stops that) |
 | Focus sessions | 1 earns a bow, 5 a cap, 15 a crown |
 | **options** | sound, moods, can die, pet, hat, magic, big (larger window and text), rename (type up to 10 characters, Enter), update |
 | **moods** off | It never looks sad or sick and never asks for anything |

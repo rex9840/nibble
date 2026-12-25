@@ -48,6 +48,8 @@ type game struct {
 	panel      string // "", "menu", "options", "diary", "name"
 	fetch      *fetch
 	seek       *seek
+	chase      int  // tick until which it follows the pointer
+	stay       bool // and goes on following after reaching it
 	ghost      bool // click-through: focus and break repeat by themselves
 	w, h       int
 	dragging   bool
@@ -158,7 +160,7 @@ func (g *game) items() []string {
 	if p.Asleep {
 		nap = "wake"
 	}
-	return append([]string{"feed", "clean", "play", "fetch", "hide & seek", "medicine", nap, focus}, pages...)
+	return append([]string{"feed", "clean", "play", "fetch", "hide & seek", "follow", "medicine", nap, focus}, pages...)
 }
 
 // confirm reports whether an item that cannot be undone has been clicked twice.
@@ -252,7 +254,7 @@ func (g *game) act(item string) {
 		switch item {
 		case "wake":
 			do = "sleep"
-		case "fetch", "hide & seek":
+		case "fetch", "hide & seek", "follow":
 			do = "play"
 		}
 		if !g.p.Do(do) {
@@ -278,10 +280,12 @@ func (g *game) act(item string) {
 			g.startFetch()
 		case "hide & seek":
 			g.startSeek()
+		case "follow":
+			g.startFollow(true)
 		}
 		g.happyUntil = g.frame + 90
 		switch item {
-		case "fetch", "hide & seek":
+		case "fetch", "hide & seek", "follow":
 			g.tune("play")
 		default:
 			g.tune(item)
@@ -320,8 +324,8 @@ func (g *game) zoom(n int) int {
 
 // resize fits the window to what is shown, keeping the pet where it is.
 func (g *game) resize() {
-	if g.fetch != nil || g.seek != nil {
-		return // the game owns the window
+	if g.fetch != nil {
+		return // the ball game owns the window
 	}
 	w, h := smallW, smallH
 	switch {
@@ -425,7 +429,7 @@ func (g *game) Update() error {
 	}
 	x, y := ebiten.CursorPosition()
 	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) || inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonRight) {
-		g.touched = g.frame
+		g.touched, g.chase = g.frame, 0
 		if g.action == "idle" {
 			g.action, g.scene = "", ""
 		}
@@ -488,6 +492,18 @@ func (g *game) Update() error {
 		if dx, dy := x-g.grabX, y-g.grabY; g.moved || max(dx, -dx, dy, -dy) > 4 {
 			g.moved = true
 			ebiten.SetWindowPosition(wx+g.zoom(dx), wy+g.zoom(dy))
+		}
+	case g.frame < g.chase && g.panel == "" && g.focus.phase != "focus" && !g.p.Asleep:
+		g.fall = 0
+		nx, ny, there := beside(wx, wy, wx+g.zoom(x), wy+g.zoom(y), g.zoom(g.w), g.zoom(g.h), mw, mh-floor)
+		ebiten.SetWindowPosition(nx, ny)
+		if !there {
+			g.action, g.actionEnd = "walk", g.frame+1
+		} else if !g.stay {
+			g.chase, g.happyUntil = 0, g.frame+120
+			g.said, g.saidUntil = "hi!", g.frame+120
+			g.perform("pat", "pat", 120)
+			g.tune("pop")
 		}
 	case g.panel == "" && !g.p.Plain && wy > ground: // dragged under the floor
 		g.fall = 0

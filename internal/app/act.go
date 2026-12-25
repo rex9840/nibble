@@ -38,7 +38,7 @@ func (g *game) ambient(activity string) string {
 // quiet reports whether it is a fine moment to perform unasked.
 func (g *game) quiet() bool {
 	p := g.p
-	if g.action != "" || g.dragging || g.fetch != nil || g.seek != nil || g.panel != "" || g.focus.phase == "focus" || p.Plain || p.Dead || p.Asleep {
+	if g.action != "" || g.dragging || g.fetch != nil || g.seek != nil || g.frame < g.chase || g.panel != "" || g.focus.phase == "focus" || p.Plain || p.Dead || p.Asleep {
 		return false
 	}
 	m := g.mood()
@@ -56,6 +56,12 @@ func (g *game) playAlone() {
 		return
 	}
 	switch {
+	// now and then, left alone, it runs off to hide and be noticed
+	case p.Stage > 0 && !p.NoSurprises && g.frame-g.touched >= alone && rand.IntN(oddsOf*2) == 0:
+		g.startSeek()
+	// bored or in need, it comes over to the pointer
+	case p.Stage > 0 && !p.NoSurprises && (g.frame-g.touched >= alone || p.Food < needy || p.Happy < needy) && rand.IntN(oddsOf) == 0:
+		g.startFollow(false)
 	case p.Stage > 0 && !p.NoSurprises && rand.IntN(oddsOf) == 0:
 		g.perform("idle", "surprise", showFor)
 	case g.frame-g.touched >= alone:

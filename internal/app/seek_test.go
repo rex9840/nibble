@@ -3,28 +3,30 @@ package app
 import "testing"
 
 func TestHideAndSeek(t *testing.T) {
-	const w = 1000
-	s := &seek{spot: 2}
-	if bushAt(bushX(2, w), 100, w, 120) != 2 || bushAt(0, 100, w, 120) != -1 {
-		t.Fatal("bush hit areas")
-	}
-	s.ticks = 100
-	if s.look(0) || s.look(1) || s.peek() != peekUp {
-		t.Fatal("after two misses it should stay in sight")
-	}
-	for range finds {
-		was := s.spot
-		if !s.look(was) {
-			t.Fatal("not found")
-		}
-		for range cheer {
-			s.step()
-		}
-		if s.found < finds && s.spot == was {
-			t.Fatal("hid in the same bush")
+	s := &seek{x: 12, y: -7}
+	x, y, there := 0, 0, false
+	for range 10 {
+		if x, y, there = s.move(x, y); there {
+			break
 		}
 	}
-	if !s.won() || !s.over() {
-		t.Fatal("three finds should win")
+	if !there || x != 12 || y != -7 {
+		t.Fatal("never arrived:", x, y)
+	}
+	for range 50 {
+		x, y := spot(0, 0, 1800, 900)
+		if x < 0 || x >= 1800 || y < 0 || y >= 900 {
+			t.Fatal("off screen:", x, y)
+		}
+	}
+	s.find()
+	if s.found != 0 {
+		t.Fatal("found while running")
+	}
+	s.to(hidden)
+	s.find()
+	s.find()
+	if s.found != 1 || s.phase != found {
+		t.Fatal("one find per hiding place")
 	}
 }

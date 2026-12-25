@@ -31,7 +31,7 @@ const (
 	btnH     = 17
 	btnW     = (openW - 2*pad - 4) / 2
 	menuTop  = 0
-	menuH    = 218
+	menuH    = 237
 	btnTop   = menuTop + 80
 	diaryMax = 9 // text lines
 )
