@@ -38,7 +38,7 @@ type Pet struct {
 	NoHat                                bool
 	Mute, NoMoods, Plain                 bool // player settings
 	NoSurprises                          bool
-	Small                                bool     // the old, smaller window and text
+	Big                                  bool     // larger window and text
 	Greeted, Played                      string   // the last special day announced, and played
 	Seen                                 []string // collected surprises and special days
 	Focusing                             bool     `json:"-"` // needs pause while the player works

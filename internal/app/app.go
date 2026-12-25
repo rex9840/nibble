@@ -47,6 +47,7 @@ type game struct {
 	frame      int
 	panel      string // "", "menu", "options", "diary", "name"
 	fetch      *fetch
+	seek       *seek
 	ghost      bool // click-through: focus and break repeat by themselves
 	w, h       int
 	dragging   bool
@@ -135,7 +136,7 @@ func (g *game) items() []string {
 		if p.Harsh {
 			die = "can die yes"
 		}
-		return []string{onOff("sound", !p.Mute), onOff("moods", !p.NoMoods), die, onOff("pet", !p.Plain), onOff("hat", !p.NoHat), onOff("magic", !p.NoSurprises), onOff("big", !p.Small), "rename", "update", "back"}
+		return []string{onOff("sound", !p.Mute), onOff("moods", !p.NoMoods), die, onOff("pet", !p.Plain), onOff("hat", !p.NoHat), onOff("magic", !p.NoSurprises), onOff("big", p.Big), "rename", "update", "back"}
 	}
 	focus := "focus"
 	switch g.focus.phase {
@@ -157,7 +158,7 @@ func (g *game) items() []string {
 	if p.Asleep {
 		nap = "wake"
 	}
-	return append([]string{"feed", "clean", "play", "fetch", "medicine", nap, focus}, pages...)
+	return append([]string{"feed", "clean", "play", "fetch", "hide & seek", "medicine", nap, focus}, pages...)
 }
 
 // confirm reports whether an item that cannot be undone has been clicked twice.
@@ -218,7 +219,7 @@ func (g *game) choose(item string) bool {
 	case "hat":
 		g.p.NoHat = !g.p.NoHat
 	case "big":
-		g.p.Small = !g.p.Small
+		g.p.Big = !g.p.Big
 	case "pet":
 		g.p.Plain = !g.p.Plain
 		g.action, g.scene = "", ""
@@ -245,13 +246,13 @@ func (g *game) act(item string) {
 		g.p, g.logged = pet.New(old.Generation+1, old.Heir()), 0
 		g.offer, g.popDay = "", ""
 		g.p.Mute, g.p.NoMoods, g.p.Harsh, g.p.Plain, g.p.NoHat = old.Mute, old.NoMoods, old.Harsh, old.Plain, old.NoHat
-		g.p.NoSurprises, g.p.Seen, g.p.Small = old.NoSurprises, old.Seen, old.Small
+		g.p.NoSurprises, g.p.Seen, g.p.Big = old.NoSurprises, old.Seen, old.Big
 	default:
 		do := item
 		switch item {
 		case "wake":
 			do = "sleep"
-		case "fetch":
+		case "fetch", "hide & seek":
 			do = "play"
 		}
 		if !g.p.Do(do) {
@@ -275,10 +276,12 @@ func (g *game) act(item string) {
 			g.perform("medicine", "medicine", 210)
 		case "fetch":
 			g.startFetch()
+		case "hide & seek":
+			g.startSeek()
 		}
 		g.happyUntil = g.frame + 90
 		switch item {
-		case "fetch":
+		case "fetch", "hide & seek":
 			g.tune("play")
 		default:
 			g.tune(item)
@@ -317,8 +320,8 @@ func (g *game) zoom(n int) int {
 
 // resize fits the window to what is shown, keeping the pet where it is.
 func (g *game) resize() {
-	if g.fetch != nil {
-		return // the ball game owns the window
+	if g.fetch != nil || g.seek != nil {
+		return // the game owns the window
 	}
 	w, h := smallW, smallH
 	switch {
@@ -327,12 +330,12 @@ func (g *game) resize() {
 	case g.p.Plain:
 		w, h = smallW, plainH
 	}
-	if w == g.w && h == g.h && g.big != g.p.Small {
+	if w == g.w && h == g.h && g.big == g.p.Big {
 		return
 	}
 	x, y := ebiten.WindowPosition()
 	oldW, oldH := g.zoom(g.w), g.zoom(g.h)
-	g.w, g.h, g.big = w, h, !g.p.Small
+	g.w, g.h, g.big = w, h, g.p.Big
 	ebiten.SetWindowSize(g.zoom(w), g.zoom(h))
 	mw, _ := ebiten.Monitor().Size()
 	ebiten.SetWindowPosition(max(0, min(mw-g.zoom(w), x+(oldW-g.zoom(w))/2)), max(0, y+oldH-g.zoom(h)))
@@ -402,6 +405,10 @@ func (g *game) Update() error {
 	}
 	if g.fetch != nil {
 		g.updateFetch()
+		return nil
+	}
+	if g.seek != nil {
+		g.updateSeek()
 		return nil
 	}
 
@@ -627,6 +634,10 @@ func (g *game) Draw(screen *ebiten.Image) {
 		g.drawFetch(screen)
 		return
 	}
+	if g.seek != nil {
+		g.drawSeek(screen)
+		return
+	}
 	img := ebiten.NewImageFromImage(g.picture())
 	defer img.Deallocate()
 	top := g.h - petW
@@ -740,7 +751,7 @@ func Run() {
 	minutes := func(m float64) time.Duration { return time.Duration(m * float64(time.Minute)) }
 	g := &game{speed: 1, path: filepath.Join(dir, "save.json"), dir: -1, w: smallW, h: smallH,
 		focus: timer{focusFor: minutes(*focusMin), restFor: minutes(*breakMin), snoozeFor: minutes(5)},
-		last: time.Now()}
+		last:  time.Now()}
 	if os.Getenv(noSound) == "" {
 		g.sound = audio.NewContext(rate)
 	}
@@ -785,7 +796,7 @@ func Run() {
 	ebiten.SetWindowMousePassthrough(g.ghost)
 	ebiten.SetWindowIcon([]image.Image{iconImage(128)})
 	ebiten.SetWindowTitle("Nibble")
-	g.big = !g.p.Small
+	g.big = g.p.Big
 	ebiten.SetWindowSize(g.zoom(g.w), g.zoom(g.h))
 	ebiten.SetWindowDecorated(false)
 	ebiten.SetWindowFloating(true)

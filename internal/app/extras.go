@@ -56,7 +56,7 @@ func (g *game) open() (name, key string) {
 func (g *game) special() (name, today string) {
 	p := g.p
 	name, today = g.open()
-	if g.ghost || p.Stage == 0 || p.Dead || p.Asleep || p.Plain || g.focus.phase == "focus" || g.fetch != nil || g.panel != "" || p.Played == today {
+	if g.ghost || p.Stage == 0 || p.Dead || p.Asleep || p.Plain || g.focus.phase == "focus" || g.fetch != nil || g.seek != nil || g.panel != "" || p.Played == today {
 		return "", today
 	}
 	return name, today

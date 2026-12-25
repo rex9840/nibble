@@ -67,19 +67,33 @@ func (f *fetch) step() bool {
 func (f *fetch) over() bool { return f.caught >= catches || f.idle > fetchIdle }
 
 func (g *game) startFetch() {
+	g.fetch = &fetch{pet: g.openStrip()}
+}
+
+// openStrip widens the window to the whole screen for a game, and returns
+// where the pet was in it, in picture units.
+func (g *game) openStrip() float64 {
 	x, _ := ebiten.WindowPosition()
 	mw, mh := ebiten.Monitor().Size()
 	k := float64(g.zoom(300)) / 300
-	g.fetch = &fetch{pet: float64(x+g.zoom(g.w)/2) / k}
+	at := float64(x+g.zoom(g.w)/2) / k
 	g.w, g.h = int(float64(mw)/k), smallH
 	ebiten.SetWindowSize(mw, g.zoom(g.h))
 	ebiten.SetWindowPosition(0, mh-g.zoom(g.h)-floor)
+	return at
+}
+
+// closeStrip shrinks the window back around a pet at x in the strip.
+func (g *game) closeStrip(x float64) {
+	_, y := ebiten.WindowPosition()
+	mw, _ := ebiten.Monitor().Size()
+	left := max(0, min(mw-g.zoom(smallW), g.zoom(int(x)-smallW/2)))
+	g.w, g.h = smallW, smallH
+	ebiten.SetWindowSize(g.zoom(g.w), g.zoom(g.h))
+	ebiten.SetWindowPosition(left, y)
 }
 
 func (g *game) endFetch() {
-	_, y := ebiten.WindowPosition()
-	mw, _ := ebiten.Monitor().Size()
-	x := max(0, min(mw-g.zoom(smallW), g.zoom(int(around(g.fetch.pet, float64(g.w)))-smallW/2)))
 	switch {
 	case g.fetch.caught >= catches:
 		g.perform("play", "win", 300)
@@ -88,9 +102,9 @@ func (g *game) endFetch() {
 		g.perform("lose", "lose", 240)
 		g.tune("lose")
 	}
-	g.fetch, g.w, g.h = nil, smallW, smallH
-	ebiten.SetWindowSize(g.zoom(g.w), g.zoom(g.h))
-	ebiten.SetWindowPosition(x, y)
+	at := around(g.fetch.pet, float64(g.w))
+	g.fetch = nil
+	g.closeStrip(at)
 }
 
 func (g *game) updateFetch() {

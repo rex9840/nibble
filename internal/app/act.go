@@ -38,7 +38,7 @@ func (g *game) ambient(activity string) string {
 // quiet reports whether it is a fine moment to perform unasked.
 func (g *game) quiet() bool {
 	p := g.p
-	if g.action != "" || g.dragging || g.fetch != nil || g.panel != "" || g.focus.phase == "focus" || p.Plain || p.Dead || p.Asleep {
+	if g.action != "" || g.dragging || g.fetch != nil || g.seek != nil || g.panel != "" || g.focus.phase == "focus" || p.Plain || p.Dead || p.Asleep {
 		return false
 	}
 	m := g.mood()
