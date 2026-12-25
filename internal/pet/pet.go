@@ -140,7 +140,7 @@ func (p *Pet) tick(s float64, away bool) {
 	p.Happy = clamp(p.Happy - rate("cheery", 14))
 	p.Clean = clamp(p.Clean - rate("tidy", 18))
 	if p.Asleep {
-		p.Energy = clamp(p.Energy + 100/6.0*h)
+		p.Energy = clamp(p.Energy + 100*h) // a nap, not a night: an hour fills it
 		if p.Energy >= 100 {
 			p.Asleep = false
 			p.note("Woke up rested.")
@@ -266,7 +266,7 @@ func (p *Pet) Do(action string) bool {
 		if p.Energy < 10 {
 			return false
 		}
-		p.Happy, p.Energy, p.Food = clamp(p.Happy+30), clamp(p.Energy-10), clamp(p.Food-5)
+		p.Happy, p.Energy, p.Food = clamp(p.Happy+30), clamp(p.Energy-5), clamp(p.Food-5)
 		if p.Games++; p.Games == 1 {
 			p.note("First game together.")
 		}
