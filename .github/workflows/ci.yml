@@ -70,9 +70,9 @@ jobs:
         continue-on-error: true # hosted runners have no real screen or sound card
         shell: powershell
         run: |
-          $p = Start-Process .\${{ matrix.name }} -ArgumentList '-fast' -PassThru
+          $p = Start-Process .\${{ matrix.name }} -ArgumentList '-fast' -PassThru -RedirectStandardError err.txt
           Start-Sleep 10
-          if ($p.HasExited) { throw "exited with code $($p.ExitCode)" }
+          if ($p.HasExited) { Get-Content err.txt; throw "exited with code $($p.ExitCode)" }
           Stop-Process $p
       - uses: actions/upload-artifact@v4
         with:
