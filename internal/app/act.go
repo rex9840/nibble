@@ -1,12 +1,10 @@
 package app
 
 import (
-	"fmt"
 	"math/rand/v2"
 	"time"
 
 	"nibble/internal/art"
-	"nibble/internal/pet"
 )
 
 const (
@@ -65,11 +63,10 @@ func (g *game) playAlone() {
 	}
 }
 
-// celebrate greets a special day once, as soon as there is a quiet moment.
+// celebrate greets the open special day once, as soon as there is a quiet moment.
 func (g *game) celebrate() bool {
-	month, day := pet.Date(g.p.Age)
-	today, name := fmt.Sprint(month, day), pet.Specials[day]
-	if name == "" || g.p.Greeted == today || !g.quiet() {
+	name, today := g.open()
+	if g.p.Greeted == today || !g.quiet() {
 		return false
 	}
 	g.p.Greeted = today

@@ -65,6 +65,9 @@ type game struct {
 	wasAsleep  bool
 	popDay     string // the special day whose things are being popped
 	popped     [3]bool
+	offer      string // the special day on offer, its number and when it opened
+	offerDay   int
+	offerSince int
 	happyUntil int
 	landUntil  int    // squash after a drop
 	typed      string // the name being typed
@@ -191,6 +194,7 @@ func (g *game) act(item string) {
 	case "new egg":
 		old := g.p
 		g.p, g.logged = pet.New(old.Generation+1, old.Heir()), 0
+		g.offer = ""
 		g.p.Mute, g.p.NoMoods, g.p.Harsh, g.p.Plain, g.p.NoHat = old.Mute, old.NoMoods, old.Harsh, old.Plain, old.NoHat
 		g.p.NoSurprises, g.p.Seen = old.NoSurprises, old.Seen
 	default:

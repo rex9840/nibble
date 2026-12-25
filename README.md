@@ -5,6 +5,8 @@
 A pixel desktop pet that lives a whole life and reminds you to take breaks.
 Written in Go with [Ebitengine](https://ebitengine.org).
 
+<img src="packaging/demo.gif" width="512" alt="Nibble at different ages: blowing bubbles, holding a balloon, listening to music, bathing, pouting, under a rainbow, knitting, and watching a UFO">
+
 ## Install
 
 **Linux** (x86-64, Ubuntu 22.04 or newer and similar):
@@ -56,7 +58,7 @@ go run .        # try it
 | Right-click | Menu |
 | Click the pet | Pat |
 | Drag the pet | Pick it up; let go and it falls |
-| Special day | Click the three things around the pet to celebrate |
+| Special day | Click the three things around the pet to celebrate; it stays open until the next one |
 | **collection** | Stickers for surprises seen and special days played |
 | **extras** off | No random surprises (under **options**) |
 | Leave it for 2 minutes | It plays by itself, in ways that suit its age |

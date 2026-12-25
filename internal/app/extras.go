@@ -38,11 +38,24 @@ var favours = map[string]string{
 	"snow day": "snowball", "star night": "star", "friend visit": "mouse", "gift day": "gift", "fireworks": "burst",
 }
 
-// special is today's celebration, if it has not been played yet.
+// offerFor is the least time a special day stays open. It matters with -fast,
+// where the next one comes within seconds.
+const offerFor = 5 * 60 * 60
+
+// open is the special day on offer: the latest one, even if it began while the
+// app was closed, until a newer one takes over.
+func (g *game) open() (name, key string) {
+	name, n := pet.LastSpecial(g.p.Age)
+	if g.offer == "" || n != g.offerDay && g.frame-g.offerSince >= offerFor {
+		g.offer, g.offerDay, g.offerSince = name, n, g.frame
+	}
+	return g.offer, fmt.Sprint(g.offerDay)
+}
+
+// special is the open celebration, if it has not been played yet.
 func (g *game) special() (name, today string) {
 	p := g.p
-	month, day := pet.Date(p.Age)
-	name, today = pet.Specials[day], fmt.Sprint(month, day)
+	name, today = g.open()
 	if p.Stage == 0 || p.Dead || p.Asleep || p.Plain || g.focus.phase == "focus" || g.fetch != nil || g.panel != "" || p.Played == today {
 		return "", today
 	}
@@ -74,7 +87,7 @@ func (g *game) pop(x, y int) bool {
 		g.p.Happy = min(100, g.p.Happy+20)
 		g.collect(name)
 		g.perform("idle", name, showFor)
-		g.said, g.saidUntil = "yay, "+name+"!", g.frame+180
+		g.said, g.saidUntil = "yay!", g.frame+180 // the window fits 14 characters
 		g.tune("win")
 		g.save()
 		return true

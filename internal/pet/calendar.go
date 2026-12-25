@@ -21,6 +21,14 @@ func Date(age float64) (month string, day int) {
 	return Months[n/MonthDays%len(Months)], n%MonthDays + 1
 }
 
+// LastSpecial is the most recent special day at a given age, today included,
+// and its number counted from the first day.
+func LastSpecial(age float64) (name string, n int) {
+	for n = int(age / DayLength); n > 0 && Specials[n%MonthDays+1] == ""; n-- {
+	}
+	return Specials[n%MonthDays+1], n
+}
+
 // NextSpecial is the special day coming up, or today's, and how many days away.
 func NextSpecial(day int) (name string, in int) {
 	for ; in < MonthDays; in++ {

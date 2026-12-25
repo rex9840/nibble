@@ -12,6 +12,9 @@ func TestCalendar(t *testing.T) {
 			t.Errorf("age %v: %s, want %s", age, got, want)
 		}
 	}
+	if name, n := LastSpecial(30 * DayLength); name != "birthday" || n != 28 {
+		t.Error(name, n)
+	}
 	if name, in := NextSpecial(26); name != "fireworks" || in != 2 {
 		t.Error(name, in)
 	}

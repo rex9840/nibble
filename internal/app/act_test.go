@@ -51,3 +51,27 @@ func TestSpecialDayGame(t *testing.T) {
 		t.Error("collection does not fit:", rows, "rows")
 	}
 }
+
+func TestSpecialDayStaysOpen(t *testing.T) {
+	g := &game{p: pet.New(1, "")}
+	g.p.Stage, g.p.Age = 1, 5*pet.DayLength // the day after balloon day
+	if name, _ := g.special(); name != "balloon day" {
+		t.Fatal("missed day not offered:", name)
+	}
+	g.p.Age = 6 * pet.DayLength // splash day arrives at once, as with -fast
+	if name, _ := g.special(); name != "balloon day" {
+		t.Fatal("closed too soon:", name)
+	}
+	g.frame = offerFor
+	if name, _ := g.special(); name != "splash day" {
+		t.Fatal("never moved on:", name)
+	}
+}
+
+func TestMessagesFitTheWindow(t *testing.T) {
+	for _, name := range pet.Specials {
+		if len(name+"!")*7+14 > smallW {
+			t.Error("too wide:", name)
+		}
+	}
+}

@@ -65,6 +65,15 @@ jobs:
           } finally {
             Stop-Process $server
           }
+      - name: does it start
+        if: runner.os == 'Windows'
+        continue-on-error: true # hosted runners have no real screen or sound card
+        shell: powershell
+        run: |
+          $p = Start-Process .\${{ matrix.name }} -ArgumentList '-fast' -PassThru
+          Start-Sleep 10
+          if ($p.HasExited) { throw "exited with code $($p.ExitCode)" }
+          Stop-Process $p
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.name }}
