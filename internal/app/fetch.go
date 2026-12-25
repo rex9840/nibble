@@ -82,8 +82,10 @@ func (g *game) endFetch() {
 	switch {
 	case g.fetch.caught >= catches:
 		g.perform("play", "win", 300)
+		g.tune("win")
 	case !g.p.NoMoods:
 		g.perform("lose", "lose", 240)
+		g.tune("lose")
 	}
 	g.fetch, g.w, g.h = nil, smallW, smallH
 	ebiten.SetWindowSize(g.w, g.h)

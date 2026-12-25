@@ -248,6 +248,12 @@ var sprites = map[string]string{
 	"umbrella":   "....rrrr....|..rrwrrwrr..|.rrwrrrrwrr.|rrrrrrrrrrrr|.....ss.....",
 	"wand":       "y.y|.y.|yb.|..b|...b",
 	"coin":       ".yy.|ywyy|yyyy|.yy.",
+	"snowball":   ".kkk.|kwwwk|kwwwk|kwwsk|.kkk.",
+}
+
+// Item draws one prop by name at x, y, bobbing with tick t.
+func Item(img *image.RGBA, name string, x, y, t int) {
+	place(img, prop{name, x, y, "bob"}, 0, t)
 }
 
 // place puts a sprite on the picture, moving it along its path at tick t.

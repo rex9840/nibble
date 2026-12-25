@@ -37,7 +37,10 @@ type Pet struct {
 	Harsh                                bool // neglect can end a life; off by default
 	NoHat                                bool
 	Mute, NoMoods, Plain                 bool // player settings
-	Focusing                             bool `json:"-"` // needs pause while the player works
+	NoSurprises                          bool
+	Greeted, Played                      string   // the last special day announced, and played
+	Seen                                 []string // collected surprises and special days
+	Focusing                             bool     `json:"-"` // needs pause while the player works
 	Log                                  []Entry
 	LastSeen                             int64 // unix seconds, set by caller
 }

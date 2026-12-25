@@ -56,6 +56,9 @@ go run .        # try it
 | Right-click | Menu |
 | Click the pet | Pat |
 | Drag the pet | Pick it up; let go and it falls |
+| Special day | Click the three things around the pet to celebrate |
+| **collection** | Stickers for surprises seen and special days played |
+| **extras** off | No random surprises (under **options**) |
 | Leave it for 2 minutes | It plays by itself, in ways that suit its age |
 | **calendar** | Its own month: one of your hours is one of its days, with special days to celebrate |
 | **focus** | It sits still and silent while you work, and its needs pause |
@@ -63,7 +66,7 @@ go run .        # try it
 | **snooze** | 5 more quiet minutes, no penalty |
 | **fetch** | Click along the bottom of the screen to throw a ball; hold longer to throw hard and it comes round the other side; three catches end it |
 | Focus sessions | 1 earns a bow, 5 a cap, 15 a crown |
-| **options** | sound, moods, harsh, plain, hat, rename (type up to 10 characters, Enter), update |
+| **options** | sound, moods, harsh, plain, hat, extras, rename (type up to 10 characters, Enter), update |
 | **moods** off | It never looks sad or sick and never asks for anything |
 | **harsh** on | Lets neglect end its life. Off by default |
 | **plain** on | No pet, only a small timer. Click it to start or stop |

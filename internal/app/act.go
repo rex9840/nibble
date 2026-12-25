@@ -26,6 +26,9 @@ func (g *game) perform(action, activity string, ticks int) {
 	}
 	g.action, g.scene, g.recent = action, list[i], list[i]
 	g.sceneStart, g.actionEnd = g.frame, g.frame+ticks
+	if activity == "surprise" || activity == "burst" {
+		g.collect(g.scene)
+	}
 }
 
 // ambient is the scene for a lasting state; it changes every 20 seconds.
@@ -55,7 +58,7 @@ func (g *game) playAlone() {
 		return
 	}
 	switch {
-	case p.Stage > 0 && rand.IntN(oddsOf) == 0:
+	case p.Stage > 0 && !p.NoSurprises && rand.IntN(oddsOf) == 0:
 		g.perform("idle", "surprise", showFor)
 	case g.frame-g.touched >= alone:
 		g.perform("idle", "idle", showFor)
@@ -66,10 +69,10 @@ func (g *game) playAlone() {
 func (g *game) celebrate() bool {
 	month, day := pet.Date(g.p.Age)
 	today, name := fmt.Sprint(month, day), pet.Specials[day]
-	if name == "" || g.greeted == today || !g.quiet() {
+	if name == "" || g.p.Greeted == today || !g.quiet() {
 		return false
 	}
-	g.greeted = today
+	g.p.Greeted = today
 	g.perform("idle", name, showFor)
 	g.said, g.saidUntil = name+"!", g.frame+showFor
 	return true
@@ -87,12 +90,14 @@ func (g *game) pat() {
 	case g.pats > 6 && !g.p.NoMoods:
 		g.happyUntil = 0
 		g.perform("pout", "pout", 180)
-	case rand.IntN(25) == 0:
+		g.tune("pout")
+		return
+	case !g.p.NoSurprises && rand.IntN(25) == 0:
 		g.perform("pat", "burst", 180)
 	default:
 		g.perform("pat", "pat", 90)
 	}
-	g.beep(880)
+	g.tune("pat")
 }
 
 // hat is the one earned, except on Christmas Day.

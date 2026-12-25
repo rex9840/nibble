@@ -63,7 +63,8 @@ type game struct {
 	pats       int    // pats in a row
 	pattedAt   int
 	wasAsleep  bool
-	greeted    string // the special day already celebrated
+	popDay     string // the special day whose things are being popped
+	popped     [3]bool
 	happyUntil int
 	landUntil  int    // squash after a drop
 	typed      string // the name being typed
@@ -81,6 +82,9 @@ func (g *game) beep(freqs ...float64) {
 	for _, f := range freqs {
 		for i := 0; i < rate/14; i++ {
 			v := int16(1200)
+			if f == 0 {
+				v = 0
+			}
 			if int(float64(i)*f*2/rate)%2 == 1 {
 				v = -v
 			}
@@ -113,12 +117,12 @@ func onOff(label string, on bool) string {
 
 func (g *game) items() []string {
 	if g.panel == "options" {
-		return []string{onOff("sound", !g.p.Mute), onOff("moods", !g.p.NoMoods), onOff("harsh", g.p.Harsh), onOff("plain", g.p.Plain), onOff("hat", !g.p.NoHat), "rename", "update", "back"}
+		return []string{onOff("sound", !g.p.Mute), onOff("moods", !g.p.NoMoods), onOff("harsh", g.p.Harsh), onOff("plain", g.p.Plain), onOff("hat", !g.p.NoHat), onOff("extras", !g.p.NoSurprises), "rename", "update", "back"}
 	}
 	focus := "focus"
 	switch g.focus.phase {
 	case "focus":
-		return []string{"stop focus", "diary", "calendar", "options", "quit"}
+		return []string{"stop focus", "diary", "calendar", "collection", "options", "quit"}
 	case "break":
 		focus = "snooze"
 	}
@@ -126,13 +130,13 @@ func (g *game) items() []string {
 	case g.p.Plain:
 		return []string{focus, "options", "quit"}
 	case g.p.Dead:
-		return []string{"new egg", "diary", "calendar", "options", "quit"}
+		return []string{"new egg", "diary", "calendar", "collection", "options", "quit"}
 	}
 	nap := "sleep"
 	if g.p.Asleep {
 		nap = "wake"
 	}
-	return []string{focus, "feed", "play", "clean", "medicine", nap, "fetch", "diary", "calendar", "options", "quit"}
+	return []string{focus, "feed", "play", "clean", "medicine", nap, "fetch", "diary", "calendar", "collection", "options", "quit"}
 }
 
 // choose runs a menu item and reports whether the app should quit.
@@ -141,7 +145,7 @@ func (g *game) choose(item string) bool {
 	switch name {
 	case "quit":
 		return true
-	case "diary", "calendar", "options":
+	case "diary", "calendar", "collection", "options":
 		g.panel = name
 		return false
 	case "rename":
@@ -156,6 +160,8 @@ func (g *game) choose(item string) bool {
 		return false
 	case "sound":
 		g.p.Mute = !g.p.Mute
+	case "extras":
+		g.p.NoSurprises = !g.p.NoSurprises
 	case "moods":
 		g.p.NoMoods = !g.p.NoMoods
 	case "harsh":
@@ -186,6 +192,7 @@ func (g *game) act(item string) {
 		old := g.p
 		g.p, g.logged = pet.New(old.Generation+1, old.Heir()), 0
 		g.p.Mute, g.p.NoMoods, g.p.Harsh, g.p.Plain, g.p.NoHat = old.Mute, old.NoMoods, old.Harsh, old.Plain, old.NoHat
+		g.p.NoSurprises, g.p.Seen = old.NoSurprises, old.Seen
 	default:
 		do := item
 		switch item {
@@ -217,7 +224,12 @@ func (g *game) act(item string) {
 			g.startFetch()
 		}
 		g.happyUntil = g.frame + 90
-		g.beep(523, 659, 784)
+		switch item {
+		case "fetch":
+			g.tune("play")
+		default:
+			g.tune(item)
+		}
 	}
 }
 
@@ -319,8 +331,9 @@ func (g *game) Update() error {
 	}
 	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
 		switch {
-		case g.panel == "diary" || g.panel == "calendar":
+		case g.panel == "diary" || g.panel == "calendar" || g.panel == "collection":
 			g.panel = ""
+		case g.panel == "" && g.pop(x, y):
 		case g.panel == "" && g.p.Plain:
 			g.dragging, g.moved, g.grabX, g.grabY, g.fall = true, false, x, y, 0
 		case y >= g.h-petW && !g.p.Plain:
@@ -368,6 +381,7 @@ func (g *game) Update() error {
 			g.landUntil = g.frame + 15
 			if g.fall > 25 && g.p.Stage > 0 && !g.p.Dead && !g.p.Asleep && g.focus.phase != "focus" {
 				g.perform("dizzy", "dizzy", 150)
+				g.tune("dizzy")
 			}
 		}
 	case g.strolling() && g.frame%3 == 0:
@@ -512,6 +526,7 @@ func (g *game) Draw(screen *ebiten.Image) {
 	op.GeoM.Translate(float64(g.w-petW)/2, float64(top))
 	screen.DrawImage(img, op)
 	g.drawHearts(screen)
+	g.drawTargets(screen)
 
 	switch g.panel {
 	case "name":
@@ -522,6 +537,8 @@ func (g *game) Draw(screen *ebiten.Image) {
 		g.drawDiary(screen)
 	case "calendar":
 		g.drawCalendar(screen)
+	case "collection":
+		g.drawCollection(screen)
 	default:
 		g.drawBubble(screen)
 	}
