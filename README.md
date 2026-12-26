@@ -107,4 +107,5 @@ Without `egg.idle`, the egg uses `idle`. Only share art you have the right to sh
 
 ## Licence
 
-MIT
+The code is MIT ([LICENSE](LICENSE)). The name, art, animations and tunes are
+not: all rights reserved ([ASSETS-LICENSE.md](ASSETS-LICENSE.md)).

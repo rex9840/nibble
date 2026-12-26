@@ -25,4 +25,6 @@ From [FINDINGS.md](docs/FINDINGS.md):
 
 ## Art
 
-Only add art you drew or may share. New creatures need no code; see the README.
+Only add art you drew or may share. By sending art or tunes you let rex9840 use
+them under [ASSETS-LICENSE.md](ASSETS-LICENSE.md); code you send is MIT.
+New creatures need no code; see the README.
