@@ -74,6 +74,7 @@ go run .        # try it
 | **fetch** | Click along the bottom of the screen to throw a ball; hold longer to throw hard and it comes round the other side; three catches end it |
 | **hide & seek** | It runs off, hides under a bush somewhere on your screen and calls; click it three times to win. Right-click stops. Left alone, it sometimes starts this itself (**magic** off stops that) |
 | **follow** | It trots after your pointer and stays beside it. Click it to stop, or it gives up after a minute |
+| Captions | Put the mouse on it to see what it is doing, such as `knitting` |
 | Attention | Bored or hungry, it sometimes trots over to your pointer to say hi (**magic** off stops that) |
 | Focus sessions | 1 earns a bow, 5 a cap, 15 a crown |
 | **options** | sound, moods, can die, pet, hat, magic, big (larger window and text), rename (type up to 10 characters, Enter), update |

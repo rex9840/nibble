@@ -44,13 +44,13 @@ var scenes = map[string]scene{
 	"kite":       {eyes: "joy", props: []prop{at("kite", 22, 1, "bob")}},
 	"rattle":     {eyes: "joy", mouth: "open", move: "shake", props: []prop{at("rattle", 24, 19, "bob"), at("note", 3, 10, "rise")}},
 	"bubbles":    {eyes: "wide", mouth: "o", props: []prop{at("bubble", 22, 18, "rise"), at("bubble", 2, 24, "rise"), at("bubble", 26, 28, "rise")}},
-	"peekaboo":   {eyes: "joy", mouth: "open", props: []prop{at("hands", 8, 17, "toss")}},
+	"peekaboo":   {eyes: "joy", mouth: "open", props: []prop{at("hands", 10, 17, "cover")}},
 	"blocks":     {mouth: "tongue", move: "nod", props: []prop{at("block", 1, 25, ""), at("block", 26, 25, ""), at("block", 26, 20, "bob")}},
 	"crayon":     {mouth: "tongue", move: "sway", props: []prop{at("paper", 22, 25, ""), at("crayon", 24, 20, "bob")}},
 	"skate":      {mouth: "grin", move: "sway", props: []prop{at("skate", 10, 29, "")}},
 	"music":      {eyes: "closed", mouth: "grin", move: "sway", props: []prop{at("phones", 7, 10, ""), at("note", 1, 12, "rise"), at("note", 27, 18, "rise")}},
 	"gamepad":    {eyes: "wide", mouth: "tongue", move: "shake", props: []prop{at("gamepad", 12, 25, "")}},
-	"juggle":     {eyes: "wide", props: []prop{at("ball", 3, 14, "orbit")}},
+	"juggle":     {eyes: "wide", props: []prop{at("ball", 3, 5, "orbit")}},
 	"sing":       {eyes: "closed", mouth: "open", move: "sway", props: []prop{at("note", 2, 14, "rise"), at("note", 26, 9, "rise"), at("note", 24, 24, "rise")}},
 	"dance":      {eyes: "joy", mouth: "grin", move: "flip", props: []prop{at("note", 2, 8, "bob"), at("note", 26, 6, "bob")}},
 	"somersault": {eyes: "joy", mouth: "open", move: "roll"},
@@ -75,7 +75,7 @@ var scenes = map[string]scene{
 	"bath":     {eyes: "joy", mouth: "grin", props: []prop{at("tub", 4, 22, ""), at("duck", 22, 17, "bob"), at("bubble", 3, 20, "rise"), at("bubble", 14, 18, "rise")}},
 	"shower":   {eyes: "closed", mouth: "grin", move: "sway", props: []prop{at("showerhead", 11, 0, ""), at("drop", 8, 6, "fall"), at("drop", 15, 9, "fall"), at("drop", 23, 7, "fall")}},
 	"scrub":    {eyes: "closed", mouth: "o", move: "shake", props: []prop{at("brush", 22, 14, "bob"), at("bubble", 4, 14, "rise"), at("bubble", 24, 24, "rise")}},
-	"powder":   {eyes: "closed", mouth: "o", props: []prop{at("cloud", 2, 20, "rise"), at("cloud", 24, 16, "rise"), at("spark", 25, 4, "bob")}},
+	"powder":   {eyes: "closed", mouth: "o", props: []prop{at("cloud", 0, 26, "rise"), at("cloud", 23, 26, "rise"), at("spark", 25, 4, "bob")}},
 	"shakedry": {eyes: "closed", mouth: "grin", move: "shake", props: []prop{at("drop", 2, 12, "fall"), at("drop", 27, 16, "fall"), at("spark", 25, 3, "bob"), at("spark", 3, 4, "bob")}},
 	// medicine
 	"spoonful": {eyes: "closed", mouth: "tongue", move: "shake", props: []prop{at("spoon", 22, 20, "bob")}},
@@ -188,7 +188,7 @@ var sprites = map[string]string{
 	"bowl":       "kkkkkkk|krrrrrk|.krrrk.|..kkk..",
 	"spoon":      "....ss|...ss.|..s...|.s....|s.....",
 	"icecream":   ".ppp.|ppwpp|ppppp|bybyb|.byb.|..b..",
-	"steam":      ".w.|w..|.w.|..w|.w.",
+	"steam":      ".ww|.w.|ww.|w..|ww.",
 	"cup":        "wwwww.|wrrrwk|wwwwwk|.www..",
 	"cloud":      "...www...|.wwwwwww.|wwwwwwwww|.wwwwwww.",
 	"heart":      ".p.p.|ppppp|.ppp.|..p..",
@@ -196,10 +196,10 @@ var sprites = map[string]string{
 	"ball":       ".pp.|pwpp|pppp|.pp.",
 	"balloon":    ".rrr.|rwrrr|rrrrr|rrrrr|.rrr.|..r..|..s..|.s...|..s..",
 	"butterfly":  "pp.k.pp|pypkpyp|.ppkpp.|..pkp..",
-	"kite":       "...u...|..uuu..|.uuyuu.|uuyyyuu|.uuyuu.|..uuu..|...u...|..s....|...s...|..s....",
+	"kite":       "...u...|..uuu..|.uuyuu.|uuyyyuu|.uuyuu.|..uuu..|...u...|...s...|..ss...|..s....|..s....|..ss...|...s...|...ss..",
 	"rattle":     ".yy.|yuuy|.yy.|.w..|.w..",
 	"bubble":     ".uu.|uw.u|u..u|.uu.",
-	"hands":      ".cc..........cc.|cccc........cccc|cccc........cccc|.cc..........cc.",
+	"hands":      ".ccc....ccc.|ccccc..ccccc|ccccc..ccccc|.ccc....ccc.",
 	"block":      "kkkkk|kuuuk|kuwuk|kuuuk|kkkkk",
 	"paper":      "wwwww|wssww|wwwww|wsssw|wwwww",
 	"crayon":     "....r|...rr|..rr.|.rr..|kr...",
@@ -210,16 +210,16 @@ var sprites = map[string]string{
 	"spark":      "..y..|..y..|yywyy|..y..|..y..",
 	"book":       "rrrrkrrrr|rwwwkwwwr|rwsskswwr|rwwwkwwwr|rrrrkrrrr",
 	"flower":     ".p.|pyp|.p.|.g.|bbb|bbb",
-	"can":        "..uuu.|.uuuuu|uuuuuu|u.uuu.",
+	"can":        ".sss....|s...s..s|sssss.s.|sssssss.|sssss...",
 	"drop":       ".u|uu|uw",
 	"yarn":       ".pp.|pwpp|ppwp|.pp.",
 	"needles":    "w.........w|.w.......w.|..w.....w..|...ppppp...|...pwpwp...|...ppppp...",
-	"bird":       ".uu..|ukuuy|.uuu.|..b..",
+	"bird":       "..bbb..|yybkb..|..bbbbb|..ccbb.|...o.o.",
 	"zed":        "wwww|..w.|.w..|wwww",
 	"radio":      "......s.|.....s..|bbbbbbbb|bkkbbybb|bkkbbbbb|bbbbbbbb",
 	"bang":       "yy|yy|yy|..|yy",
 	"pacifier":   ".uu.|uyyu|uyyu|.uu.",
-	"crack":      "kk......kk|..k....k..|...k..k...|....kk....",
+	"crack":      "k...k...k.|.k.k.k.k.k|..k...k...",
 	"tub":        ".wwwwwwwwwwwwwwwwwwwwww.|kssssssssssssssssssssssk|kuuuuuuuuuuuuuuuuuuuuuuk|.kuuuuuuuuuuuuuuuuuuuuk.|..kuuuuuuuuuuuuuuuuuuk..|...kkkkkkkkkkkkkkkkkk...|...yy..............yy...",
 	"duck":       "..yy..|.ykyoo|..yy..|yyyyy.|.yyyy.",
 	"showerhead": "....ss....|....ss....|..ssssss..|.ssssssss.|ssssssssss|.k.k.k.k..",
@@ -236,7 +236,7 @@ var sprites = map[string]string{
 	"cake":       "...y....|...r....|.pppppp.|pwpwpwpp|cccccccc|pppppppp",
 	"star":       "......y...|.....yyy..|yy.yyyyyyy|....yyyyy.|yy..yy.yy.",
 	"noodles":    "y.y..y.y.|.y.yy.y..|ccccccccc|rrrrrrrrr|.rrrrrrr.|..rrrrr..",
-	"peek":       "kwk..kwk|kkk..kkk",
+	"peek":       "kkkkkkkk|kwwkkwwk|kwkkkwkk|.kkkkkk.",
 	"gift":       "..y.y..|...y...|rrryrrr|uuuyuuu|uuuyuuu|uuuyuuu",
 	"rainbow":    "....rrrrrrrrrr....|..rrooooooooooorr.|.roooyyyyyyyyyooor|royyygggggggggyyyo|oyggguuuuuuuugggy.",
 	"flake":      "w.w|.w.|w.w",
@@ -270,6 +270,10 @@ func place(img *image.RGBA, p prop, i, t int) {
 	switch p.path {
 	case "bob":
 		y += phase / 15 % 2
+	case "cover": // over the eyes, then down to say boo
+		if phase/45%2 == 1 {
+			y += 8
+		}
 	case "rise":
 		y -= phase / 6 % 10
 		x += phase / 20 % 2

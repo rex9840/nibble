@@ -277,7 +277,11 @@ func body(l Look, sc scene) *image.RGBA {
 				dots(c, x, ey+dy, [2]int{0, 0}, [2]int{1, 0})
 			}
 		case sc.eyes == "" && (l.Mood == "sleep" || l.Action == "yawn" || blink && l.Action != "held"):
-			dots(ink, x, ey+2, [2]int{0, 0}, [2]int{1, 0}, [2]int{2, 0})
+			if l.Mood == "sleep" { // lashes down: a soft u
+				dots(ink, x, ey+2, [2]int{-1, -1}, [2]int{0, 0}, [2]int{1, 0}, [2]int{2, 0}, [2]int{3, -1})
+			} else {
+				dots(ink, x, ey+2, [2]int{0, 0}, [2]int{1, 0}, [2]int{2, 0})
+			}
 		case sc.eyes == "" && l.Mood == "sick":
 			dots(ink, x, ey, [2]int{0, 0}, [2]int{1, 1}, [2]int{2, 2})
 		default:

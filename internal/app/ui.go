@@ -5,6 +5,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 	"image"
 	"image/color"
+	"nibble/internal/art"
 	"nibble/internal/pet"
 	"strings"
 	"time"
@@ -213,6 +214,12 @@ func (g *game) drawCalendar(s *ebiten.Image) {
 	write(s, name, pad, y+112, paper)
 }
 
+// onPet reports whether the mouse is over the pet in a w x h window.
+func onPet(w, h int) bool {
+	mx, my := ebiten.CursorPosition()
+	return (image.Point{mx, my}).In(image.Rect((w-petW)/2, h-petW, (w+petW)/2, h))
+}
+
 // bubble says what Nibble wants most.
 func (g *game) drawBubble(s *ebiten.Image) {
 	p, say := g.p, ""
@@ -236,15 +243,18 @@ func (g *game) drawBubble(s *ebiten.Image) {
 	case p.Happy < 30:
 		say = "play with me"
 	}
+	// with the mouse on it and nothing to ask for, it tells what it is up to
+	if say == "" && g.focus.phase != "focus" && onPet(g.w, g.h) {
+		say = art.Doing[g.showing]
+	}
 	if g.frame < g.saidUntil {
 		say = g.said
 	}
 	// say the three things can be clicked: after announcing the day, and
 	// whenever the mouse is on the pet
 	if name, _ := g.special(); name != "" {
-		mx, my := ebiten.CursorPosition()
 		announced := g.frame < g.saidUntil && g.said == name+"!" && g.saidUntil-g.frame < showFor/2
-		if announced || (image.Point{mx, my}).In(image.Rect((g.w-petW)/2, g.h-petW, (g.w+petW)/2, g.h)) {
+		if announced || onPet(g.w, g.h) {
 			say = "click them!"
 		}
 	}

@@ -62,6 +62,7 @@ type game struct {
 	actionEnd  int
 	scene      string // which performance of it
 	sceneStart int
+	showing    string // the scene in the last picture, for its caption
 	recent     string // the last one picked, so it is not repeated
 	touched    int    // frame of the last click
 	pats       int    // pats in a row
@@ -606,6 +607,7 @@ func (g *game) picture() *image.RGBA {
 	case action == "" && g.panel == "" && mood != "sick":
 		action, gaze = idle(g.frame)
 	}
+	g.showing = scene
 	return art.Rim(art.Draw(art.Look{Stage: p.StageName(), Form: p.Form, Mood: mood, Frame: tick,
 		Dirty: !p.Dead && p.Clean < 40 && g.action != "clean", Action: action, Gaze: gaze, Hat: g.hat(time.Now()), Scene: scene}))
 }
