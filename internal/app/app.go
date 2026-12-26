@@ -135,7 +135,7 @@ func (g *game) items() []string {
 	p := g.p
 	if g.panel == "options" {
 		die := "can die no"
-		if p.Harsh {
+		if !p.Gentle {
 			die = "can die yes"
 		}
 		return []string{onOff("sound", !p.Mute), onOff("moods", !p.NoMoods), die, onOff("pet", !p.Plain), onOff("hat", !p.NoHat), onOff("magic", !p.NoSurprises), onOff("big", p.Big), "rename", "update", "back"}
@@ -217,7 +217,7 @@ func (g *game) choose(item string) bool {
 	case "moods":
 		g.p.NoMoods = !g.p.NoMoods
 	case "can":
-		g.p.Harsh = !g.p.Harsh
+		g.p.Gentle = !g.p.Gentle
 	case "hat":
 		g.p.NoHat = !g.p.NoHat
 	case "big":
@@ -247,7 +247,7 @@ func (g *game) act(item string) {
 		old := g.p
 		g.p, g.logged = pet.New(old.Generation+1, old.Heir()), 0
 		g.offer, g.popDay = "", ""
-		g.p.Mute, g.p.NoMoods, g.p.Harsh, g.p.Plain, g.p.NoHat = old.Mute, old.NoMoods, old.Harsh, old.Plain, old.NoHat
+		g.p.Mute, g.p.NoMoods, g.p.Gentle, g.p.Plain, g.p.NoHat = old.Mute, old.NoMoods, old.Gentle, old.Plain, old.NoHat
 		g.p.NoSurprises, g.p.Seen, g.p.Big = old.NoSurprises, old.Seen, old.Big
 	default:
 		do := item
@@ -790,6 +790,7 @@ func Run() {
 	if g.p.LastSeen > 0 {
 		g.p.Advance(float64(time.Now().Unix()-g.p.LastSeen)*g.speed, true)
 	}
+	g.p.Counting = true // an older save starts its two days now, not when last closed
 	g.logged = len(g.p.Log)
 	g.save()
 

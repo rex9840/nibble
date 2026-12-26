@@ -83,6 +83,7 @@ func (g *game) celebrate() bool {
 
 // pat answers a click on the pet. Too many in a row and it has had enough.
 func (g *game) pat() {
+	g.p.Neglect = 0
 	if g.frame-g.pattedAt > 2*60 {
 		g.pats = 0
 	}

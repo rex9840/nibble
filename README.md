@@ -78,7 +78,7 @@ go run .        # try it
 | Focus sessions | 1 earns a bow, 5 a cap, 15 a crown |
 | **options** | sound, moods, can die, pet, hat, magic, big (larger window and text), rename (type up to 10 characters, Enter), update |
 | **moods** off | It never looks sad or sick and never asks for anything |
-| **can die yes** | Lets neglect end its life. Off by default |
+| **can die yes** | On by default: after a day with no care it is very ill, after two it dies, whether Nibble is open or not. **can die no** turns this off |
 | **pet off** | No pet, only a small timer. Click it to start or stop |
 
 Flags: `-focus 25` and `-break 5` (minutes), `-fast` (a whole life in 10 minutes, separate save), `-skin folder`,

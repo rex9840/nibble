@@ -5,7 +5,6 @@ import "testing"
 // care plays a whole life, tending every "every" life-hours.
 func care(every int) *Pet {
 	p := New(1, "")
-	p.Harsh = true
 	for h := 0; !p.Dead && h < 24*8; h++ {
 		p.Advance(3600, false)
 		if every > 0 && h%every == 0 {
@@ -33,6 +32,7 @@ func TestLives(t *testing.T) {
 
 func TestGentleAndFocus(t *testing.T) {
 	p := New(1, "")
+	p.Gentle = true
 	p.Advance(Lifespan/2, false)
 	if p.Dead || p.Health < 10 {
 		t.Fatalf("gentle neglect killed: dead=%v health=%v", p.Dead, p.Health)
@@ -51,11 +51,40 @@ func TestGentleAndFocus(t *testing.T) {
 	}
 }
 
-func TestAwayCannotKill(t *testing.T) {
+func TestTwoDaysUncaredForKills(t *testing.T) {
+	const day = 24 * 3600
+	for _, away := range []bool{true, false} {
+		p := New(1, "")
+		p.Advance(day+3600, away)
+		if p.Dead || p.Health != 10 {
+			t.Fatal("after a day:", p.Dead, p.Health)
+		}
+		p.Advance(day, away)
+		if !p.Dead {
+			t.Fatal("after two days still alive")
+		}
+	}
 	p := New(1, "")
+	p.Advance(day+3600, true)
+	p.Do("feed")
+	p.Advance(day, true)
+	if p.Dead {
+		t.Fatal("care should start the two days again")
+	}
+	p = New(1, "")
+	p.Gentle = true
 	p.Advance(Lifespan*3, true)
 	if p.Dead || p.Health < 10 || p.Age >= Lifespan {
-		t.Fatalf("away: dead=%v health=%v age=%v", p.Dead, p.Health, p.Age)
+		t.Fatalf("gentle: dead=%v health=%v age=%v", p.Dead, p.Health, p.Age)
+	}
+}
+
+func TestOldSaveGetsAFreshStart(t *testing.T) {
+	p := New(1, "")
+	p.Counting = false // as loaded from an older save
+	p.Advance(10*24*3600, true)
+	if p.Dead || p.Neglect != 0 {
+		t.Fatal("an older pet died on updating:", p.Dead, p.Neglect)
 	}
 }
 

@@ -11,6 +11,8 @@ const (
 	Lifespan  = 7 * 24 * 3600.0 // life-seconds
 	FastScale = Lifespan / 600  // whole life in 10 minutes
 	step      = 60.0
+	ailing    = 24 * 3600.0 // uncared for this long, it falls very ill
+	forsaken  = 48 * 3600.0 // and this long, it dies
 )
 
 // Stages in order, with the life fraction at which each begins.
@@ -28,13 +30,15 @@ type Pet struct {
 	Name                                 string // chosen by the player
 	Age                                  float64
 	Food, Happy, Energy, Clean, Health   float64
+	Neglect                              float64 // life-seconds since anyone looked after it
 	Stage                                int
 	Asleep, Sick, Sulking, Dead          bool
 	Form, Trait                          string
 	Generation                           int
 	FoodSum, HappySum, CleanSum, Samples float64 // care history
 	Meals, Games, Sessions               int
-	Harsh                                bool // neglect can end a life; off by default
+	Gentle                               bool // neglect cannot end a life
+	Counting                             bool // false in saves from before neglect could kill
 	NoHat                                bool
 	Mute, NoMoods, Plain                 bool // player settings
 	NoSurprises                          bool
@@ -47,7 +51,7 @@ type Pet struct {
 }
 
 func New(generation int, trait string) *Pet {
-	p := &Pet{Food: 80, Happy: 80, Energy: 100, Clean: 100, Health: 100, Generation: generation, Trait: trait}
+	p := &Pet{Food: 80, Happy: 80, Energy: 100, Clean: 100, Health: 100, Generation: generation, Trait: trait, Counting: true}
 	p.note("A speckled egg appeared (generation %d).", generation)
 	return p
 }
@@ -104,7 +108,8 @@ func (p *Pet) Care() float64 {
 	return (p.FoodSum + p.HappySum + p.CleanSum) / (3 * p.Samples)
 }
 
-// Advance ages the pet by dt life-seconds. While away (app closed) it cannot die.
+// Advance ages the pet by dt life-seconds. While away (app closed) only long
+// neglect can end its life: old age waits to be watched.
 func (p *Pet) Advance(dt float64, away bool) {
 	for dt > 0 && !p.Dead {
 		s := math.Min(dt, step)
@@ -158,8 +163,16 @@ func (p *Pet) tick(s float64, away bool) {
 	} else {
 		p.Health = clamp(p.Health + 100/12.0*h)
 	}
-	if away || !p.Harsh {
-		p.Health = math.Max(p.Health, 10)
+	p.Health = math.Max(p.Health, 10) // only being forsaken goes lower
+	if p.Counting {
+		p.Neglect += s
+	}
+	if p.Neglect >= ailing {
+		p.Health = 10
+	}
+	dying := !p.Gentle && p.Neglect >= forsaken
+	if dying {
+		p.Health = 0
 	}
 	if !p.Sick && p.Health < 40 {
 		p.Sick = true
@@ -180,7 +193,7 @@ func (p *Pet) tick(s float64, away bool) {
 	p.CleanSum += p.Clean * h
 	p.Samples += h
 
-	if p.Health <= 0 {
+	if dying {
 		p.die(p.Called() + " faded away, too poorly to go on.")
 	} else if p.Age >= Lifespan {
 		p.die("After a full life, " + p.Called() + " drifted off among the stars.")
@@ -246,6 +259,7 @@ func (p *Pet) Do(action string) bool {
 	if p.Dead || p.Stage == 0 {
 		return false
 	}
+	p.Neglect = 0 // even a refused treat is attention
 	if action == "sleep" {
 		p.Asleep = !p.Asleep
 		return true
