@@ -16,6 +16,3 @@ change or share these assets, or ship them in another product, without written
 permission.
 
 Reusing the code? Replace the assets and the name with your own.
-
-Versions up to v0.6.2 were published with MIT covering the whole repository.
-This notice does not take back rights given with those versions.
