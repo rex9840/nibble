@@ -219,10 +219,6 @@ func body(l Look, sc scene) *image.RGBA {
 		mark(11, top+3, "xx..xx..xx", "xx..xx..xx")
 	case pattern == "trust": // a heart on the tummy
 		mark(13, cy+7, "xx.xx", "xxxxx", ".xxx.", "..x..")
-	default: // round spots
-		for _, at := range [][2]int{{-3, -8}, {4, -7}, {-5, 5}, {4, 6}} {
-			dots(spot, 15+at[0]*int(rx)/9, cy+at[1]*int(ry)/11, [2]int{0, 0}, [2]int{1, 0}, [2]int{-1, 1}, [2]int{0, 1}, [2]int{1, 1}, [2]int{2, 1}, [2]int{-1, 2}, [2]int{0, 2}, [2]int{1, 2}, [2]int{2, 2}, [2]int{0, 3}, [2]int{1, 3})
-		}
 	}
 	// two little horns, on show under any hat
 	for _, side := range []int{-1, 1} {

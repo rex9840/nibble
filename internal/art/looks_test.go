@@ -32,3 +32,17 @@ func TestEveryColourAndPatternIsItsOwn(t *testing.T) {
 		}
 	}
 }
+
+// Only a mark earned from a trait is drawn on the body; young pets are plain.
+func TestNoSpotsOnTheBody(t *testing.T) {
+	for _, stage := range []string{"child", "teen", "adult"} {
+		img := Draw(Look{Stage: stage, Frame: 20})
+		for y := Size / 2; y < Size; y++ {
+			for x := range Size {
+				if img.RGBAAt(x, y) == dot[""] {
+					t.Fatal(stage, "has a spot at", x, y)
+				}
+			}
+		}
+	}
+}
