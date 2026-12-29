@@ -13,10 +13,10 @@ import (
 func TestEveryLookDraws(t *testing.T) {
 	looks := []Look{
 		{Stage: "egg"}, {Stage: "baby", Mood: "happy", Frame: 10}, {Stage: "child", Mood: "sad", Frame: 10},
-		{Stage: "teen", Mood: "sick", Frame: 10, Dirty: true}, {Stage: "adult", Form: "lumen", Mood: "happy", Frame: 10},
-		{Stage: "adult", Form: "moss", Mood: "sleep", Frame: 10}, {Stage: "adult", Form: "grump", Mood: "sad", Frame: 10},
-		{Stage: "elder", Form: "lumen", Mood: "happy", Frame: 30}, {Stage: "adult", Mood: "dead"},
-		{Stage: "adult", Form: "moss", Mood: "happy", Frame: 0, Action: "eat"}, {Stage: "child", Mood: "happy", Frame: 14, Action: "play"}, {Stage: "teen", Frame: 8, Action: "walk"},
+		{Stage: "teen", Mood: "sick", Frame: 10, Dirty: true}, {Stage: "adult", Color: "courage", Pattern: "trust", Mood: "happy", Frame: 10},
+		{Stage: "adult", Color: "patience", Pattern: "mood", Mood: "sleep", Frame: 10}, {Stage: "adult", Color: "mood", Pattern: "courage", Mood: "sad", Frame: 10},
+		{Stage: "elder", Color: "courage", Pattern: "trust", Mood: "happy", Frame: 30}, {Stage: "adult", Mood: "dead"},
+		{Stage: "adult", Color: "patience", Pattern: "mood", Mood: "happy", Frame: 0, Action: "eat"}, {Stage: "child", Mood: "happy", Frame: 14, Action: "play"}, {Stage: "teen", Frame: 8, Action: "walk"},
 	}
 	sheet := image.NewRGBA(image.Rect(0, 0, Size*5, Size*3))
 	draw.Draw(sheet, sheet.Bounds(), image.NewUniform(color.RGBA{90, 90, 100, 255}), image.Point{}, draw.Src)

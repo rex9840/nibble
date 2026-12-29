@@ -172,7 +172,8 @@ func (g *game) drawCollection(s *ebiten.Image) {
 		if days := art.Scenes(name, stage); len(days) > 0 { // a special day
 			scene = days[0]
 		}
-		img := ebiten.NewImageFromImage(art.Draw(art.Look{Stage: stage, Form: g.p.Form, Scene: scene, Frame: 20}))
+		colour, pattern := g.p.Looks()
+		img := ebiten.NewImageFromImage(art.Draw(art.Look{Stage: stage, Color: colour, Pattern: pattern, Scene: scene, Frame: 20}))
 		op := &ebiten.DrawImageOptions{}
 		op.GeoM.Translate(float64(x), float64(y))
 		s.DrawImage(img, op)

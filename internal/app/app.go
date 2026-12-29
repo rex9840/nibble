@@ -518,6 +518,7 @@ func (g *game) Update() error {
 		if wy+g.fall >= ground {
 			g.landUntil = g.frame + 15
 			if g.fall > 25 && g.p.Stage > 0 && !g.p.Dead && !g.p.Asleep && g.focus.phase != "focus" {
+				g.p.Feel("dropped")
 				g.perform("dizzy", "dizzy", 150)
 				g.tune("dizzy")
 			}
@@ -617,7 +618,8 @@ func (g *game) picture() *image.RGBA {
 		action, gaze = idle(g.frame)
 	}
 	g.showing = scene
-	return art.Rim(art.Draw(art.Look{Stage: p.StageName(), Form: p.Form, Mood: mood, Frame: tick,
+	colour, pattern := p.Looks()
+	return art.Rim(art.Draw(art.Look{Stage: p.StageName(), Color: colour, Pattern: pattern, Mood: mood, Frame: tick,
 		Dirty: !p.Dead && p.Clean < 40 && g.action != "clean", Action: action, Gaze: gaze, Hat: g.hat(time.Now()), Scene: scene}))
 }
 

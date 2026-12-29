@@ -87,6 +87,7 @@ func (g *game) pat() {
 	case g.p.Asleep:
 	case g.pats > 6 && !g.p.NoMoods:
 		g.happyUntil = 0
+		g.p.Feel("pestered")
 		g.perform("pout", "pout", 180)
 		g.tune("pout")
 		return
@@ -94,6 +95,9 @@ func (g *game) pat() {
 		g.perform("pat", "burst", 180)
 	default:
 		g.perform("pat", "pat", 90)
+	}
+	if !g.p.Asleep {
+		g.p.Feel("pat")
 	}
 	g.tune("pat")
 }

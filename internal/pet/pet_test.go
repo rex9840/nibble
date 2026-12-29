@@ -21,8 +21,8 @@ func care(every int) *Pet {
 
 func TestLives(t *testing.T) {
 	good := care(2)
-	if !good.Dead || good.Form != "lumen" || good.Age < Lifespan {
-		t.Fatalf("good care: dead=%v form=%q age=%v care=%v", good.Dead, good.Form, good.Age, good.Care())
+	if colour, _ := good.Looks(); !good.Dead || colour == "" || good.Age < Lifespan {
+		t.Fatalf("good care: dead=%v colour=%q age=%v care=%v", good.Dead, colour, good.Age, good.Care())
 	}
 	neglected := care(0)
 	if !neglected.Dead || neglected.Age >= Lifespan {

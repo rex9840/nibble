@@ -97,6 +97,7 @@ func (g *game) endFetch() {
 	switch {
 	case g.fetch.caught >= catches:
 		g.perform("play", "win", 300)
+		g.p.Feel("won")
 		g.tune("win")
 	case !g.p.NoMoods:
 		g.perform("lose", "lose", 240)

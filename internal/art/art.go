@@ -10,13 +10,14 @@ import (
 const Size = 32
 
 type Look struct {
-	Stage, Form, Mood string // mood: happy, sad, sick, sleep, dead
-	Frame             int
-	Dirty             bool
-	Action            string // "", walk, eat, play, yawn, held, land
-	Gaze              int    // eyes: -1 left, 1 right
-	Hat               string // "", bow, cap, crown, santa
-	Scene             string // a performance from Scenes; Frame then counts from its start
+	Stage, Mood    string // mood: happy, sad, sick, sleep, dead
+	Color, Pattern string // the traits its body shows: courage, mood, patience, trust or ""
+	Frame          int
+	Dirty          bool
+	Action         string // "", walk, eat, play, yawn, held, land
+	Gaze           int    // eyes: -1 left, 1 right
+	Hat            string // "", bow, cap, crown, santa
+	Scene          string // a performance from Scenes; Frame then counts from its start
 }
 
 var (
@@ -29,13 +30,13 @@ var (
 	gold      = color.RGBA{255, 214, 80, 255}
 	cream     = color.RGBA{248, 236, 208, 255}
 	shellTint = color.RGBA{218, 200, 250, 255}
-	dot       = map[string]color.RGBA{
-		"": {176, 144, 236, 255}, "lumen": {245, 150, 40, 255}, "moss": {60, 165, 110, 255}, "grump": {140, 85, 180, 255},
+	dot       = map[string]color.RGBA{ // horns and markings, by trait
+		"": {176, 144, 236, 255}, "courage": {200, 130, 20, 255}, "mood": {25, 135, 135, 255},
+		"patience": {100, 135, 45, 255}, "trust": {120, 90, 190, 255},
 	}
-	bodies = map[string]color.RGBA{
-		// body: cream, tinted by the adult form
-		"baby": {253, 240, 212, 255}, "child": {253, 240, 212, 255}, "teen": {253, 240, 212, 255},
-		"lumen": {255, 228, 140, 255}, "moss": {205, 238, 190, 255}, "grump": {214, 190, 235, 255},
+	bodies = map[string]color.RGBA{ // cream until grown, then tinted by the strongest trait
+		"": {253, 240, 212, 255}, "courage": {255, 214, 110, 255}, "mood": {150, 222, 214, 255},
+		"patience": {196, 218, 150, 255}, "trust": {201, 184, 245, 255},
 	}
 	radius = map[string][2]float64{"baby": {8, 7}, "child": {9, 9}, "teen": {9, 11}, "adult": {10, 11}, "elder": {10, 10}}
 )
@@ -142,12 +143,14 @@ func body(l Look, sc scene) *image.RGBA {
 		beat = l.Frame / 8 % 2
 	}
 	rx, ry := r[0]+float64(beat)*0.6, r[1]-float64(beat)*0.6
-	fill, ok := bodies[l.Form]
-	if !ok {
-		fill = bodies[l.Stage]
-	}
-	if l.Stage == "elder" && l.Form == "" {
-		fill = bodies["teen"]
+	elder := l.Stage == "elder"
+	adult := l.Stage == "adult" || elder
+	fill, spot := bodies[""], dot[""]
+	switch {
+	case adult:
+		fill, spot = bodies[l.Color], dot[l.Color]
+	case l.Stage == "teen" && l.Color != "": // the colour is only starting to show
+		fill, spot = mix(fill, bodies[l.Color]), dot[l.Color]
 	}
 	if l.Mood == "sick" {
 		fill = color.RGBA{185, 195, 165, 255}
@@ -186,64 +189,50 @@ func body(l Look, sc scene) *image.RGBA {
 			set(x+d[0], y+d[1], c)
 		}
 	}
-	spot := dot[l.Form]
 	// stubby arms, and round spots clear of the face
 	for _, side := range []int{15 - int(rx), 16 + int(rx)} {
 		dots(ink, side, cy+2, [2]int{0, 0}, [2]int{0, 1}, [2]int{0, 2})
 		dots(fill, side, cy+3, [2]int{0, 0})
 	}
-	elder := l.Stage == "elder"
-	adult := l.Stage == "adult" || elder
-	// young ones have round spots; each grown form has its own marks
+	// mark draws rows at x0, y0 on the body, never on its outline
+	mark := func(x0, y0 int, rows ...string) {
+		for y, row := range rows {
+			for x, r := range row {
+				if c := img.RGBAAt(x0+x, y0+y); r == 'x' && (c == fill || c == shade(fill)) {
+					set(x0+x, y0+y, spot)
+				}
+			}
+		}
+	}
+	pattern := ""
+	if adult {
+		pattern = l.Pattern
+	}
+	// one small mark for each trait, clear of the face
 	switch {
 	case l.Stage == "baby":
-	case adult && l.Form == "lumen": // sparkles
-		for _, at := range [][2]int{{0, -7}, {-6, 6}, {6, 6}} {
-			dots(spot, 15+at[0], cy+at[1], [2]int{0, 0}, [2]int{1, 0}, [2]int{0, -1}, [2]int{1, -1}, [2]int{-1, 0}, [2]int{2, 0}, [2]int{0, 1}, [2]int{1, 1})
-		}
-	case adult && l.Form == "moss": // a skirt of little leaves
-		for _, x := range []int{8, 12, 16, 20} {
-			dots(leaf, x, cy+6, [2]int{1, 0}, [2]int{2, 0})
-			dots(spot, x, cy+6, [2]int{0, 1}, [2]int{1, 1}, [2]int{2, 1}, [2]int{3, 1}, [2]int{1, 2}, [2]int{2, 2})
-		}
-	case adult && l.Form == "grump": // tummy stripes at the sides
-		for _, x := range []int{8, 21} {
-			dots(spot, x, cy+6, [2]int{0, 0}, [2]int{1, 0}, [2]int{2, 0}, [2]int{1, 2}, [2]int{2, 2})
-		}
-	default:
+	case pattern == "courage": // a diamond on the forehead
+		mark(14, top+2, ".xx.", "xxxx", ".xx.")
+	case pattern == "mood": // a crescent on the forehead
+		mark(13, top+2, "..xxx.", ".xx...", ".xx...", "..xxx.")
+	case pattern == "patience": // three dots in a row
+		mark(11, top+3, "xx..xx..xx", "xx..xx..xx")
+	case pattern == "trust": // a heart on the tummy
+		mark(13, cy+7, "xx.xx", "xxxxx", ".xxx.", "..x..")
+	default: // round spots
 		for _, at := range [][2]int{{-3, -8}, {4, -7}, {-5, 5}, {4, 6}} {
 			dots(spot, 15+at[0]*int(rx)/9, cy+at[1]*int(ry)/11, [2]int{0, 0}, [2]int{1, 0}, [2]int{-1, 1}, [2]int{0, 1}, [2]int{1, 1}, [2]int{2, 1}, [2]int{-1, 2}, [2]int{0, 2}, [2]int{1, 2}, [2]int{2, 2}, [2]int{0, 3}, [2]int{1, 3})
 		}
 	}
-	// head toppers sit on the middle of the head; a hat takes their place
-	switch {
-	case l.Hat != "":
-	case l.Form == "lumen": // a star
-		dots(ink, 15, top, [2]int{0, -1}, [2]int{1, -1})
-		dots(gold, 15, top-4, [2]int{0, -2}, [2]int{1, -2}, [2]int{0, -1}, [2]int{1, -1}, [2]int{-2, 0}, [2]int{-1, 0}, [2]int{0, 0}, [2]int{1, 0}, [2]int{2, 0}, [2]int{3, 0},
-			[2]int{-1, 1}, [2]int{0, 1}, [2]int{1, 1}, [2]int{2, 1}, [2]int{-1, 2}, [2]int{2, 2})
-		dots(white, 15, top-4, [2]int{0, 0}, [2]int{1, 0})
-	case l.Form == "moss": // two round leaves
-		dots(ink, 15, top, [2]int{0, -1}, [2]int{1, -1}, [2]int{0, -2}, [2]int{1, -2})
-		for _, side := range []int{-1, 1} {
-			x := 15 + (side+1)/2 // mirror about the middle
-			for _, d := range [][2]int{{1, -2}, {2, -2}, {3, -2}, {1, -3}, {2, -3}, {3, -3}, {4, -3}, {2, -4}, {3, -4}, {4, -4}} {
-				set(x+side*d[0], top+d[1], leaf)
-			}
+	// two little horns, on show under any hat
+	for _, side := range []int{-1, 1} {
+		x := 15 + (side+1)/2 // mirror about the middle
+		for _, d := range [][2]int{{4, 1}, {5, 1}, {6, 1}, {5, 0}, {6, 0}, {6, -1}} {
+			set(x+side*d[0], top+d[1], spot)
 		}
-	case l.Form == "grump": // two little horns
-		for _, side := range []int{-1, 1} {
-			x := 15 + (side+1)/2
-			for _, d := range [][2]int{{4, 1}, {5, 1}, {6, 1}, {5, 0}, {6, 0}, {6, -1}} {
-				set(x+side*d[0], top+d[1], spot)
-			}
-			for _, d := range [][2]int{{3, 0}, {4, 0}, {4, -1}, {5, -1}, {5, -2}, {6, -2}, {7, -1}, {7, 0}, {7, 1}} {
-				set(x+side*d[0], top+d[1], ink)
-			}
+		for _, d := range [][2]int{{3, 0}, {4, 0}, {4, -1}, {5, -1}, {5, -2}, {6, -2}, {7, -1}, {7, 0}, {7, 1}} {
+			set(x+side*d[0], top+d[1], ink)
 		}
-	case l.Stage == "child": // wears a bit of shell instead
-	default: // one soft curl
-		dots(ink, 15, top, [2]int{0, -1}, [2]int{0, -2}, [2]int{1, -3}, [2]int{2, -3}, [2]int{3, -2})
 	}
 	dots(white, 15-int(rx)/2, cy-int(ry)/2-1, [2]int{0, 0}, [2]int{1, 0}, [2]int{0, 1})
 
@@ -350,13 +339,8 @@ func body(l Look, sc scene) *image.RGBA {
 	case "grin":
 		dots(ink, 14, my, [2]int{0, 0}, [2]int{1, 1}, [2]int{2, 1}, [2]int{3, 0})
 	}
-	if adult && l.Form == "grump" && sc.eyes == "" {
-		// cross little brows and one fang
-		dots(ink, lx, ey-3, [2]int{0, 0}, [2]int{1, 1}, [2]int{2, 1})
-		dots(ink, rxe, ey-3, [2]int{2, 0}, [2]int{1, 1}, [2]int{0, 1})
-		if l.Mood != "sad" && l.Mood != "sick" {
-			dots(white, 16, my+2, [2]int{0, 0}, [2]int{0, 1})
-		}
+	if adult && sc.eyes == "" && l.Mood != "sad" && l.Mood != "sick" { // one little fang
+		dots(white, 16, my+2, [2]int{0, 0}, [2]int{0, 1})
 	}
 	switch l.Action {
 	case "yawn", "held": // open mouth
@@ -387,9 +371,6 @@ func body(l Look, sc scene) *image.RGBA {
 	}
 	if elder {
 		brow := ey - 3
-		if l.Form == "grump" {
-			brow-- // above the cross ones
-		}
 		gilt := color.RGBA{190, 130, 40, 255}
 		for _, x := range []int{lx, rxe} {
 			dots(white, x, brow, [2]int{-1, 1}, [2]int{0, 0}, [2]int{1, 0}, [2]int{2, 0}, [2]int{3, 1})
@@ -513,6 +494,11 @@ func Rim(img *image.RGBA) *image.RGBA {
 		}
 	}
 	return img
+}
+
+func mix(a, b color.RGBA) color.RGBA {
+	half := func(x, y uint8) uint8 { return uint8((int(x) + int(y)) / 2) }
+	return color.RGBA{half(a.R, b.R), half(a.G, b.G), half(a.B, b.B), a.A}
 }
 
 func shade(c color.RGBA) color.RGBA {

@@ -88,9 +88,11 @@ Flags: `-focus 25` and `-break 5` (minutes), `-fast` (a whole life in 10 minutes
 
 A pet lives about 7 real days: egg, baby, child, teen, adult, elder.
 
-![Egg, baby, child, teen, the adult forms lumen, moss and grump, and an elder](packaging/stages.png)
+![Egg, baby, child, teen, three differently raised adults, and an elder](packaging/stages.png)
 
-The adult form depends on average food, joy and tidiness until then: 70 or more gives lumen, 40 to 69 moss, less gives grump.
+What you do day to day slowly shapes its courage, mood, patience and trust; the diary notes a clear change, such as "Getting braver." Time you spend away or focusing never counts against you.
+
+Every hatchling has two little horns. A grown pet's body shows who it became: the colour is its strongest trait and the pattern its next one. Courage is honey yellow with a diamond, calm is teal with a crescent, patience is sage with three dots, trust is lavender with a heart. The colour starts to show in the teen.
 
 ## Make your own creature
 
