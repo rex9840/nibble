@@ -99,3 +99,16 @@ func TestPages(t *testing.T) {
 		t.Error(got)
 	}
 }
+
+// Left alone, hungry or not, it never chases the pointer or starts a game.
+func TestNeverNagsUnasked(t *testing.T) {
+	g := &game{p: pet.New(1, "")}
+	g.p.Mute, g.p.Stage, g.p.Food, g.p.Happy = true, 1, 35, 80
+	for i := 1; i <= 5000; i++ {
+		g.frame, g.action = i*showEvery, ""
+		g.playAlone()
+		if g.chase != 0 || g.seek != nil {
+			t.Fatal("came asking at frame", g.frame)
+		}
+	}
+}

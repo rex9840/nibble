@@ -2,8 +2,8 @@ package app
 
 const (
 	followFor = 60 * 60 // ticks before it gives up on the pointer
-	needy     = 40      // food or happiness below this, it asks for attention
 	reach     = 60      // this close, it holds still so it can be clicked
+	needy     = 40      // happiness below this, it is bored
 )
 
 // beside is the next window position on the way to sit just below and right of
@@ -24,6 +24,6 @@ func beside(wx, wy, mx, my, w, h, mw, mh int) (x, y int, there bool) {
 	return x, y, x == tx && y == ty
 }
 
-// startFollow sends it trotting after the pointer: just until it gets there,
-// or, asked for from the menu, staying with it until clicked.
-func (g *game) startFollow(stay bool) { g.chase, g.stay, g.scene = g.frame+followFor, stay, "" }
+// startFollow sends it trotting after the pointer until clicked. Only the
+// menu starts it: it never comes over unasked.
+func (g *game) startFollow() { g.chase, g.scene = g.frame+followFor, "" }

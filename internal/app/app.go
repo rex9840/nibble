@@ -49,7 +49,10 @@ type game struct {
 	fetch      *fetch
 	seek       *seek
 	chase      int  // tick until which it follows the pointer
-	stay       bool // and goes on following after reaching it
+	askStart   int  // tick it began asking to play
+	askEnd     int  // and the tick it gives up; 0 when not asking
+	askNext    int  // the soonest it may ask again
+	ignored    int  // requests in a row left unanswered
 	ghost      bool // click-through: focus and break repeat by themselves
 	w, h       int
 	dragging   bool
@@ -282,7 +285,7 @@ func (g *game) act(item string) {
 		case "hide & seek":
 			g.startSeek()
 		case "follow":
-			g.startFollow(true)
+			g.startFollow()
 		}
 		g.happyUntil = g.frame + 90
 		switch item {
@@ -380,6 +383,7 @@ func (g *game) Update() error {
 	}
 	g.wasAsleep = g.p.Asleep
 	g.playAlone()
+	g.updateAsk(now)
 
 	if event, treat := g.focus.tick(now); event == "break" {
 		g.p.Focusing = false
@@ -450,6 +454,8 @@ func (g *game) Update() error {
 				g.panel = "menu"
 			}
 		case g.panel == "" && g.pop(x, y):
+		case g.panel == "" && g.asking() && y < g.h-petW: // the bubble
+			g.accept()
 		case g.panel == "" && g.p.Plain:
 			g.dragging, g.moved, g.grabX, g.grabY, g.fall = true, false, x, y, 0
 		case y >= g.h-petW && !g.p.Plain:
@@ -475,6 +481,8 @@ func (g *game) Update() error {
 		g.dragging = false
 		switch {
 		case g.moved:
+		case g.asking():
+			g.accept()
 		case g.p.Plain:
 			if g.focus.phase == "" {
 				g.focus.begin(now)
@@ -500,11 +508,6 @@ func (g *game) Update() error {
 		ebiten.SetWindowPosition(nx, ny)
 		if !there {
 			g.action, g.actionEnd = "walk", g.frame+1
-		} else if !g.stay {
-			g.chase, g.happyUntil = 0, g.frame+120
-			g.said, g.saidUntil = "hi!", g.frame+120
-			g.perform("pat", "pat", 120)
-			g.tune("pop")
 		}
 	case g.panel == "" && !g.p.Plain && wy > ground: // dragged under the floor
 		g.fall = 0
@@ -519,7 +522,13 @@ func (g *game) Update() error {
 				g.tune("dizzy")
 			}
 		}
-	case g.strolling() && g.frame%3 == 0:
+	case g.asking() && g.frame-g.askStart < stepFor: // along the floor only
+		g.fall = 0
+		g.action, g.actionEnd = "walk", g.frame+1
+		ebiten.SetWindowPosition(stepToward(wx, wx+g.zoom(x), g.zoom(g.w), mw), wy)
+	case g.asking() && g.frame-g.askStart == stepFor:
+		g.perform("pat", "pat", askFor-stepFor)
+	case g.strolling() && !g.asking() && g.frame%3 == 0:
 		g.fall = 0
 		if wx <= 0 {
 			g.dir = 1
