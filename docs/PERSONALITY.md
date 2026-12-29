@@ -5,7 +5,7 @@
 - Four traits (courage, mood, patience, trust), each from -100 to 100, grow from daily actions. Weights are in `internal/pet/personality.go`; they are game design, only their direction follows child development research.
 - Repeats count less within one pet day, early life stages weigh more, and time away or focusing never counts against the player.
 - Horns on every hatched pet, under any hat.
-- No spots on the body: young pets and adults with no clear trait are plain. The egg keeps its speckles.
+- No spots on the body: young pets and adults with no clear trait are plain. The egg is plain too, and rocks while it waits.
 - A grown pet's colour is its strongest trait and its mark the next one, once a trait reaches 20. These replace the lumen, moss and grump forms; older lumen and moss pets keep a matching look.
 
 ## Next

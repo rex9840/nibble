@@ -106,10 +106,12 @@ func body(l Look, sc scene) *image.RGBA {
 	}
 
 	if l.Stage == "egg" {
-		blob(9, 11, shellTint)
-		for _, s := range [][2]int{{12, 13}, {19, 16}, {13, 22}, {20, 24}, {16, 10}} {
-			for _, d := range [][2]int{{0, 0}, {1, 0}, {0, 1}, {1, 1}} {
-				set(s[0]+d[0]+beat, s[1]+d[1], dot[""])
+		top := blob(9, 11, shellTint)
+		if beat == 1 { // rock: the upper half leans a pixel
+			for y := top; y < top+11; y++ {
+				for x := Size - 1; x > 0; x-- {
+					set(x, y, img.RGBAAt(x-1, y))
+				}
 			}
 		}
 		return img
