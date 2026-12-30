@@ -67,7 +67,7 @@ func TestScenes(t *testing.T) {
 	sheet := image.NewRGBA(image.Rect(0, 0, Size*cols, Size*rows))
 	draw.Draw(sheet, sheet.Bounds(), image.NewUniform(color.RGBA{90, 90, 100, 255}), image.Point{}, draw.Src)
 	for i, name := range names {
-		img := Draw(Look{Stage: stages[1+i%5], Form: "moss", Frame: 34, Scene: name})
+		img := Draw(Look{Stage: stages[1+i%5], Color: "patience", Frame: 34, Scene: name})
 		draw.Draw(sheet, img.Bounds().Add(image.Pt(i%cols*Size, i/cols*Size)), img, image.Point{}, draw.Over)
 	}
 	big := image.NewRGBA(image.Rect(0, 0, sheet.Rect.Dx()*k, sheet.Rect.Dy()*k))

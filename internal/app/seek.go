@@ -119,6 +119,7 @@ func (g *game) updateSeek() {
 		g.seek = nil
 		if s.found >= finds {
 			g.perform("play", "win", 300)
+			g.p.Feel("won")
 			g.tune("win")
 		}
 	case hidden:

@@ -33,12 +33,16 @@ type Pet struct {
 	Neglect                              float64 // life-seconds since anyone looked after it
 	Stage                                int
 	Asleep, Sick, Sulking, Dead          bool
-	Form, Trait                          string
+	Form, Trait                          string // Form is only set in older saves
+	Traits                               Traits
+	Tucked                               bool           // the player put it down for this nap
+	Felt                                 map[string]int // events so far on FeltDay
+	FeltDay                              int
+	Waiting                              float64 // life-seconds a need has gone unmet with you there
 	Generation                           int
 	FoodSum, HappySum, CleanSum, Samples float64 // care history
 	Meals, Games, Sessions               int
 	Gentle                               bool // neglect cannot end a life
-	Counting                             bool // false in saves from before neglect could kill
 	NoHat                                bool
 	Mute, NoMoods, Plain                 bool // player settings
 	NoSurprises                          bool
@@ -51,7 +55,8 @@ type Pet struct {
 }
 
 func New(generation int, trait string) *Pet {
-	p := &Pet{Food: 80, Happy: 80, Energy: 100, Clean: 100, Health: 100, Generation: generation, Trait: trait, Counting: true}
+	p := &Pet{Food: 80, Happy: 80, Energy: 100, Clean: 100, Health: 100, Generation: generation, Trait: trait}
+	p.headStart()
 	p.note("A speckled egg appeared (generation %d).", generation)
 	return p
 }
@@ -108,8 +113,8 @@ func (p *Pet) Care() float64 {
 	return (p.FoodSum + p.HappySum + p.CleanSum) / (3 * p.Samples)
 }
 
-// Advance ages the pet by dt life-seconds. While away (app closed) only long
-// neglect can end its life: old age waits to be watched.
+// Advance ages the pet by dt life-seconds. While away (app closed) nothing can
+// end its life: neglect is not counted and old age waits to be watched.
 func (p *Pet) Advance(dt float64, away bool) {
 	for dt > 0 && !p.Dead {
 		s := math.Min(dt, step)
@@ -149,22 +154,37 @@ func (p *Pet) tick(s float64, away bool) {
 		if p.Energy >= 100 {
 			p.Asleep = false
 			p.note("Woke up rested.")
+			if p.Tucked {
+				p.Tucked = false
+				p.Feel("rested")
+			}
 		}
 	} else {
 		p.Energy = clamp(p.Energy - 100/16.0*h)
 		if p.Energy <= 0 {
-			p.Asleep = true
+			p.Asleep, p.Tucked = true, false
 			p.note("Fell asleep on the spot.")
 		}
 	}
 
 	if p.Food < 15 || p.Clean < 15 || p.Happy < 15 {
-		p.Health = clamp(p.Health - 100/10.0*h)
+		if !away { // nobody can help a closed pet, so it gets no worse
+			p.Health = clamp(p.Health - 100/10.0*h)
+		}
 	} else {
 		p.Health = clamp(p.Health + 100/12.0*h)
 	}
 	p.Health = math.Max(p.Health, 10) // only being forsaken goes lower
-	if p.Counting {
+	// time away, asleep or focusing never counts against you
+	if !away && !p.Asleep && p.Neglect < nearby && p.needy() {
+		if p.Waiting += s; p.Waiting >= waitLong {
+			p.Waiting = 0
+			p.Feel("left")
+		}
+	} else if !p.needy() {
+		p.Waiting = 0
+	}
+	if !away {
 		p.Neglect += s
 	}
 	if p.Neglect >= ailing {
@@ -212,15 +232,7 @@ func (p *Pet) grow() {
 		case "baby":
 			p.note("Hatched! Hello, %s.", p.Called())
 		case "adult":
-			switch c := p.Care(); {
-			case c >= 70:
-				p.Form = "lumen"
-			case c >= 40:
-				p.Form = "moss"
-			default:
-				p.Form = "grump"
-			}
-			p.note("%s grew up: a %s one.", p.Called(), p.Form)
+			p.note("%s grew up, %s.", p.Called(), p.nature())
 		default:
 			p.note("Now a %s.", p.StageName())
 		}
@@ -233,6 +245,8 @@ func (p *Pet) Reward() {
 		return
 	}
 	p.Sessions++
+	p.Neglect = 0 // working alongside it is care too
+	p.Feel("focused")
 	for _, h := range hats {
 		if p.Sessions == h.sessions {
 			p.note("Earned a %s!", h.name)
@@ -262,16 +276,19 @@ func (p *Pet) Do(action string) bool {
 	p.Neglect = 0 // even a refused treat is attention
 	if action == "sleep" {
 		p.Asleep = !p.Asleep
+		p.Tucked = p.Asleep // woken early, the nap does not count
 		return true
 	}
 	if p.Asleep {
 		return false
 	}
+	wanted := false // whether this answers a need
 	switch action {
 	case "feed":
 		if p.Food > 95 {
 			return false
 		}
+		wanted = p.Food < 30
 		p.Food = clamp(p.Food + 35)
 		if p.Meals++; p.Meals == 1 {
 			p.note("First meal. Crumbs everywhere.")
@@ -280,11 +297,14 @@ func (p *Pet) Do(action string) bool {
 		if p.Energy < 10 {
 			return false
 		}
+		wanted = p.Happy < 30
+		p.Feel("play")
 		p.Happy, p.Energy, p.Food = clamp(p.Happy+30), clamp(p.Energy-5), clamp(p.Food-5)
 		if p.Games++; p.Games == 1 {
 			p.note("First game together.")
 		}
 	case "clean":
+		wanted = p.Clean < 40
 		p.Clean = 100
 	case "medicine":
 		if p.Health >= 70 {
@@ -292,8 +312,12 @@ func (p *Pet) Do(action string) bool {
 			return false
 		}
 		p.Health = clamp(p.Health + 40)
+		p.Feel("nursed")
 	default:
 		return false
+	}
+	if wanted {
+		p.Feel("need met")
 	}
 	return true
 }

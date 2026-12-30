@@ -1,6 +1,10 @@
 package app
 
-import "time"
+import (
+	"time"
+
+	"nibble/internal/pet"
+)
 
 // A bored pet asks to play: a few steps towards the pointer, a wiggle and a
 // silent bubble. It never starts a game by itself.
@@ -12,6 +16,21 @@ const (
 	stepFor    = 90           // ticks it walks before it asks, 2 window px each
 	invite     = "play?"
 )
+
+// boredIn is how long it waits to be noticed: restless pets half as long,
+// patient ones twice. askGap still limits how often it asks.
+func (g *game) boredIn() int {
+	switch pet.Lean(g.p.Traits.Patience) {
+	case 1:
+		return 2 * boredAfter
+	case -1:
+		return boredAfter / 2
+	}
+	return boredAfter
+}
+
+// steps is how long it walks towards you to ask: a shy one stays put.
+func (g *game) steps() int { return (1 + pet.Lean(g.p.Traits.Courage)) * stepFor }
 
 func (g *game) asking() bool { return g.frame < g.askEnd }
 
@@ -26,7 +45,7 @@ func (g *game) mayAsk(now time.Time) bool {
 func (g *game) updateAsk(now time.Time) {
 	if g.askEnd == 0 {
 		busy := g.dragging || g.frame < g.saidUntil || g.action != "" && g.action != "idle"
-		isBored := g.frame-g.touched >= boredAfter || g.p.Happy < needy
+		isBored := g.frame-g.touched >= g.boredIn() || g.p.Happy < needy
 		if g.frame >= g.askNext && !busy && isBored && g.mayAsk(now) {
 			g.action, g.scene = "", ""
 			g.askStart, g.askEnd, g.askNext = g.frame, g.frame+askFor, g.frame+askGap

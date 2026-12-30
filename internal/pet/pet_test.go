@@ -21,8 +21,8 @@ func care(every int) *Pet {
 
 func TestLives(t *testing.T) {
 	good := care(2)
-	if !good.Dead || good.Form != "lumen" || good.Age < Lifespan {
-		t.Fatalf("good care: dead=%v form=%q age=%v care=%v", good.Dead, good.Form, good.Age, good.Care())
+	if colour, _ := good.Looks(); !good.Dead || colour == "" || good.Age < Lifespan {
+		t.Fatalf("good care: dead=%v colour=%q age=%v care=%v", good.Dead, colour, good.Age, good.Care())
 	}
 	neglected := care(0)
 	if !neglected.Dead || neglected.Age >= Lifespan {
@@ -53,38 +53,37 @@ func TestGentleAndFocus(t *testing.T) {
 
 func TestTwoDaysUncaredForKills(t *testing.T) {
 	const day = 24 * 3600
-	for _, away := range []bool{true, false} {
-		p := New(1, "")
-		p.Advance(day+3600, away)
-		if p.Dead || p.Health != 10 {
-			t.Fatal("after a day:", p.Dead, p.Health)
-		}
-		p.Advance(day, away)
-		if !p.Dead {
-			t.Fatal("after two days still alive")
-		}
-	}
 	p := New(1, "")
-	p.Advance(day+3600, true)
+	p.Advance(day+3600, false)
+	if p.Dead || p.Health != 10 {
+		t.Fatal("after a day:", p.Dead, p.Health)
+	}
+	p.Advance(day, false)
+	if !p.Dead {
+		t.Fatal("after two days still alive")
+	}
+	p = New(1, "")
+	p.Advance(day+3600, false)
 	p.Do("feed")
-	p.Advance(day, true)
+	p.Advance(day, false)
 	if p.Dead {
 		t.Fatal("care should start the two days again")
 	}
-	p = New(1, "")
-	p.Gentle = true
-	p.Advance(Lifespan*3, true)
-	if p.Dead || p.Health < 10 || p.Age >= Lifespan {
-		t.Fatalf("gentle: dead=%v health=%v age=%v", p.Dead, p.Health, p.Age)
-	}
 }
 
-func TestOldSaveGetsAFreshStart(t *testing.T) {
+// A weekend with Nibble closed, or longer, never counts towards the two days.
+func TestTimeAwayIsNotNeglect(t *testing.T) {
+	const day = 24 * 3600
 	p := New(1, "")
-	p.Counting = false // as loaded from an older save
-	p.Advance(10*24*3600, true)
-	if p.Dead || p.Neglect != 0 {
-		t.Fatal("an older pet died on updating:", p.Dead, p.Neglect)
+	p.Advance(3600, false)
+	neglect := p.Neglect
+	p.Advance(3*day, true)
+	if p.Dead || p.Neglect != neglect || p.Health < 10 {
+		t.Fatal("punished for being closed:", p.Dead, p.Neglect, p.Health)
+	}
+	p.Advance(Lifespan*3, true)
+	if p.Dead || p.Age >= Lifespan {
+		t.Fatal("died while closed:", p.Dead, p.Age)
 	}
 }
 

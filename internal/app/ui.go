@@ -230,7 +230,7 @@ func (g *game) drawBubble(s *ebiten.Image) {
 	case p.Dead:
 		say = "faded away"
 	case p.Stage == 0 && g.frame < 10*60:
-		say = "right-click me"
+		say = []string{"right-click me", "or hold me"}[g.frame/150%2]
 	case g.focus.phase == "break":
 		say = "break time!"
 	case p.Dead || p.Asleep || p.Stage == 0 || p.NoMoods || time.Now().Before(g.focus.calm):
