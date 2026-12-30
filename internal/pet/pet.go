@@ -43,7 +43,6 @@ type Pet struct {
 	FoodSum, HappySum, CleanSum, Samples float64 // care history
 	Meals, Games, Sessions               int
 	Gentle                               bool // neglect cannot end a life
-	Counting                             bool // false in saves from before neglect could kill
 	NoHat                                bool
 	Mute, NoMoods, Plain                 bool // player settings
 	NoSurprises                          bool
@@ -56,7 +55,7 @@ type Pet struct {
 }
 
 func New(generation int, trait string) *Pet {
-	p := &Pet{Food: 80, Happy: 80, Energy: 100, Clean: 100, Health: 100, Generation: generation, Trait: trait, Counting: true}
+	p := &Pet{Food: 80, Happy: 80, Energy: 100, Clean: 100, Health: 100, Generation: generation, Trait: trait}
 	p.headStart()
 	p.note("An egg appeared (generation %d).", generation)
 	return p
@@ -114,8 +113,8 @@ func (p *Pet) Care() float64 {
 	return (p.FoodSum + p.HappySum + p.CleanSum) / (3 * p.Samples)
 }
 
-// Advance ages the pet by dt life-seconds. While away (app closed) only long
-// neglect can end its life: old age waits to be watched.
+// Advance ages the pet by dt life-seconds. While away (app closed) nothing can
+// end its life: neglect is not counted and old age waits to be watched.
 func (p *Pet) Advance(dt float64, away bool) {
 	for dt > 0 && !p.Dead {
 		s := math.Min(dt, step)
@@ -169,7 +168,9 @@ func (p *Pet) tick(s float64, away bool) {
 	}
 
 	if p.Food < 15 || p.Clean < 15 || p.Happy < 15 {
-		p.Health = clamp(p.Health - 100/10.0*h)
+		if !away { // nobody can help a closed pet, so it gets no worse
+			p.Health = clamp(p.Health - 100/10.0*h)
+		}
 	} else {
 		p.Health = clamp(p.Health + 100/12.0*h)
 	}
@@ -183,7 +184,7 @@ func (p *Pet) tick(s float64, away bool) {
 	} else if !p.needy() {
 		p.Waiting = 0
 	}
-	if p.Counting {
+	if !away {
 		p.Neglect += s
 	}
 	if p.Neglect >= ailing {
@@ -244,6 +245,7 @@ func (p *Pet) Reward() {
 		return
 	}
 	p.Sessions++
+	p.Neglect = 0 // working alongside it is care too
 	p.Feel("focused")
 	for _, h := range hats {
 		if p.Sessions == h.sessions {

@@ -15,13 +15,13 @@ type Traits struct {
 
 // feelings is what one occurrence of an event weighs.
 var feelings = map[string]Traits{
-	"need met": {Trust: 3, Mood: 2},
+	"need met": {Trust: 2, Mood: 3},
 	"play":     {Courage: 3},
 	"won":      {Patience: 2},
 	"pat":      {Trust: 1},
 	"pestered": {Mood: -2, Patience: -2, Trust: -1},
 	"dropped":  {Trust: -2, Courage: -1},
-	"focused":  {Patience: 3},
+	"focused":  {Patience: 1.5},
 	"nursed":   {Trust: 2},
 	"rested":   {Mood: 2},             // a nap you gave, slept to the end
 	"left":     {Mood: -2, Trust: -2}, // a need left waiting while you are there
@@ -93,7 +93,7 @@ func (p *Pet) headStart() {
 // needy is whether something is wanting badly enough to show.
 func (p *Pet) needy() bool { return p.Food < 30 || p.Clean < 40 || p.Happy < 30 }
 
-const clear = 20 // how high a trait must be to show on the body
+const clear = 12 // how high a trait must be to show on the body
 
 // Looks are what its body shows: the colour of its strongest trait and the
 // pattern of the next. With only one clear trait both are that one.

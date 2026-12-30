@@ -6,9 +6,11 @@
 - Repeats count less within one pet day, early life stages weigh more, and time away or focusing never counts against the player.
 - Horns on every hatched pet, under any hat.
 - No spots on the body: young pets and adults with no clear trait are plain. The egg is plain too, and rocks while it waits.
-- A grown pet's colour is its strongest trait and its mark the next one, once a trait reaches 20. These replace the lumen, moss and grump forms; older lumen and moss pets keep a matching look.
+- A grown pet's colour is its strongest trait and its mark the next one, once a trait reaches 12. These replace the lumen, moss and grump forms; older lumen and moss pets keep a matching look.
 
 - Both ends of each trait show in behaviour. A nap you give raises calm, pestering wears patience, and a trusted parent passes some trust to the next egg.
+
+- An empty desk (pointer still for 10 minutes) is treated like a closed app. Tested on X11 only; on Wayland the pointer may not be readable away from the pet.
 
 ## Next
 
@@ -20,4 +22,4 @@
 ## Open
 
 - Vary each mark a little per pet, so no two look the same.
-- Whether 20 is reached often enough in real play.
+- Whether 12 is reached often enough in real play.

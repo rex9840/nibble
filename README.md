@@ -24,7 +24,7 @@ irm https://raw.githubusercontent.com/rex9840/nibble/main/install.ps1 | iex
 **New to the terminal?**
 1. Open it: on Windows press Start, type `PowerShell`, press Enter. On Linux press `Ctrl`+`Alt`+`T`. On a Mac open **Terminal**.
 2. Copy the line above, paste it (`Ctrl`+`Shift`+`V` on Linux, right-click in PowerShell) and press Enter.
-3. **Right-click the egg** to see the menu.
+3. **Right-click the egg** (or press and hold it) to see the menu.
 
 Then start **Nibble** from your app menu or Start menu. No administrator rights needed.
 Both scripts download the [latest release](https://github.com/rex9840/nibble/releases/latest) and check it against its `SHA256SUMS`.
@@ -60,7 +60,7 @@ go run .        # try it
 
 | Do | What happens |
 |---|---|
-| Right-click | Menu; **Esc** or **back** goes back, and the wheel scrolls the diary |
+| Right-click, or press and hold the pet | Menu; **Esc** or **back** goes back, and the wheel scrolls the diary |
 | Click the pet | Pat |
 | Drag the pet | Pick it up; let go and it falls |
 | Special day | Click the three things around the pet to celebrate; it stays open until the next one |
@@ -80,7 +80,7 @@ go run .        # try it
 | Focus sessions | 1 earns a bow, 5 a cap, 15 a crown |
 | **options** | sound, moods, can die, pet, hat, magic, big (larger window and text), rename (type up to 10 characters, Enter), update |
 | **moods** off | It never looks sad or sick and never asks for anything |
-| **can die yes** | On by default: after a day with no care it is very ill, after two it dies, whether Nibble is open or not. **can die no** turns this off |
+| **can die yes** | On by default: after a day with no care it is very ill, after two it dies. Only time with Nibble open counts, so a weekend with it closed or the computer asleep is safe. **can die no** turns this off |
 | **pet off** | No pet, only a small timer. Click it to start or stop |
 
 Flags: `-focus 25` and `-break 5` (minutes), `-fast` (a whole life in 10 minutes, separate save), `-skin folder`,
@@ -90,7 +90,7 @@ A pet lives about 7 real days: egg, baby, child, teen, adult, elder.
 
 ![Egg, baby, child, teen, three differently raised adults, and an elder](packaging/stages.png)
 
-What you do day to day slowly shapes its courage, mood, patience and trust; the diary notes a clear change, such as "Getting braver." Time you spend away or focusing never counts against you.
+What you do day to day slowly shapes its courage, mood, patience and trust; the diary notes a clear change, such as "Getting braver." Time you spend away or focusing never counts against you. Nibble counts you as away when it is closed, or when the pointer has not moved for 10 minutes, and a finished focus session counts as care.
 
 A clear trait also changes what it does. A bold pet walks further to ask `play?` and a shy one stays put. A restless one asks sooner and a patient one later. A calm one takes more pats before it pouts and a fussy one fewer. A trusting one bursts into hearts more often, and a wary one flinches at the first pat.
 

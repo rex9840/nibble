@@ -12,7 +12,7 @@ func TestActionsShapeTraits(t *testing.T) {
 	p := grown(1)
 	p.Food = 10 // answering a need
 	p.Do("feed")
-	if p.Traits != (Traits{Trust: 3, Mood: 2}) {
+	if p.Traits != (Traits{Trust: 2, Mood: 3}) {
 		t.Fatal("need met:", p.Traits)
 	}
 	p = grown(1)
@@ -23,7 +23,7 @@ func TestActionsShapeTraits(t *testing.T) {
 	}
 	for event, want := range map[string]Traits{
 		"play": {Courage: 3}, "won": {Patience: 2}, "pat": {Trust: 1}, "pestered": {Mood: -2, Patience: -2, Trust: -1},
-		"dropped": {Trust: -2, Courage: -1}, "focused": {Patience: 3}, "nursed": {Trust: 2},
+		"dropped": {Trust: -2, Courage: -1}, "focused": {Patience: 1.5}, "nursed": {Trust: 2},
 		"left": {Mood: -2, Trust: -2},
 	} {
 		p := grown(1)
@@ -112,7 +112,7 @@ func TestColourAndPatternFollowTraits(t *testing.T) {
 		colour, pattern, words string
 	}{
 		{Pet{}, "", "", "all its own"},
-		{Pet{Traits: Traits{Courage: 19}}, "", "", "all its own"},
+		{Pet{Traits: Traits{Courage: 11}}, "", "", "all its own"},
 		{Pet{Traits: Traits{Courage: 40}}, "courage", "courage", "brave"},
 		{Pet{Traits: Traits{Courage: 25, Trust: 50}}, "trust", "courage", "trusting, brave"},
 		{Pet{Traits: Traits{Mood: -80, Patience: 30}}, "patience", "patience", "patient"},
@@ -167,7 +167,7 @@ func TestATrustedParentPassesTrustOn(t *testing.T) {
 }
 
 func TestLean(t *testing.T) {
-	if Lean(20) != 1 || Lean(-20) != -1 || Lean(19) != 0 || Lean(-19) != 0 {
+	if Lean(50) != 1 || Lean(-50) != -1 || Lean(0) != 0 {
 		t.Fatal("wrong side of the line")
 	}
 }
@@ -183,5 +183,33 @@ func TestAnInterruptedNapNeverCounts(t *testing.T) {
 	p.Advance(2*3600, false)
 	if p.Traits.Mood != 0 {
 		t.Fatal("credited a nap nobody gave:", p.Traits.Mood)
+	}
+}
+
+func TestNoSicknessWhileClosed(t *testing.T) {
+	p := grown(1)
+	p.Food = 5
+	p.Advance(20*3600, true)
+	if p.Health != 100 || p.Sick {
+		t.Fatal("fell sick with nobody able to help:", p.Health)
+	}
+	p.Advance(3*3600, false)
+	if p.Health >= 100 {
+		t.Fatal("left hungry while open costs no health")
+	}
+}
+
+func TestOccasionalCareShows(t *testing.T) {
+	if Lean(12) != 1 || Lean(-12) != -1 || Lean(10) != 0 {
+		t.Fatal("a trait shows from 12, above the egg's head start of 10")
+	}
+}
+
+func TestAFocusSessionIsCare(t *testing.T) {
+	p := grown(1)
+	p.Neglect = 40 * 3600
+	p.Reward()
+	if p.Neglect != 0 {
+		t.Fatal("working with it did not count:", p.Neglect)
 	}
 }

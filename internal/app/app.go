@@ -81,8 +81,9 @@ type game struct {
 	big        bool // the window is enlarged
 	eggTaps    int
 	knock      chan struct{} // a second Nibble was started
-	scroll     int           // diary entries scrolled past
-	offer      string        // the special day on offer, its number and when it opened
+	user       presence
+	scroll     int    // diary entries scrolled past
+	offer      string // the special day on offer, its number and when it opened
 	offerDay   int
 	offerSince int
 	happyUntil int
@@ -353,7 +354,9 @@ func (g *game) resize() {
 func (g *game) Update() error {
 	now := time.Now()
 	g.p.Focusing = g.focus.phase == "focus" || g.p.Plain // a hidden pet waits too
-	g.p.Advance(now.Sub(g.last).Seconds()*g.speed, false)
+	g.lookAround(now)
+	// a slept computer or an empty desk counts like a closed pet
+	g.p.Advance(now.Round(0).Sub(g.last.Round(0)).Seconds()*g.speed, away(g.last, now) || !g.user.here(now))
 	g.last = now
 	g.frame++
 	select {
@@ -492,14 +495,17 @@ func (g *game) Update() error {
 				g.focus.stop()
 			}
 		case g.p.Stage == 0:
-			g.said, g.saidUntil = []string{"right-click me", "warming up"}[g.eggTaps%2], g.frame+180
+			g.said, g.saidUntil = []string{"right-click me", "or hold me", "warming up"}[g.eggTaps%3], g.frame+180
 			g.eggTaps++
 		case g.focus.phase != "focus" && !g.p.Dead: // a click is a pat
 			g.pat()
 		}
 	case g.dragging:
+		if g.holdMenu() {
+			break
+		}
 		// a shaky hand is still a click
-		if dx, dy := x-g.grabX, y-g.grabY; g.moved || max(dx, -dx, dy, -dy) > 4 {
+		if dx, dy := x-g.grabX, y-g.grabY; g.moved || dragged(dx, dy) {
 			g.moved = true
 			ebiten.SetWindowPosition(wx+g.zoom(dx), wy+g.zoom(dy))
 		}
@@ -804,7 +810,6 @@ func Run() {
 	if g.p.LastSeen > 0 {
 		g.p.Advance(float64(time.Now().Unix()-g.p.LastSeen)*g.speed, true)
 	}
-	g.p.Counting = true // an older save starts its two days now, not when last closed
 	g.logged = len(g.p.Log)
 	g.save()
 
@@ -850,3 +855,30 @@ func Run() {
 	}
 	g.save()
 }
+
+// holdFor is how long a still press takes to open the menu, about 1s.
+const holdFor = 60
+
+// dragged reports whether a press has moved far enough to be a drag; less is
+// an unsteady hand.
+func dragged(dx, dy int) bool { return max(dx, -dx, dy, -dy) > 10 }
+
+// holdMenu does what a right-click does once the pet has been pressed and held
+// still, for touchpads. It ends the press, so letting go does not also pat.
+func (g *game) holdMenu() bool {
+	if g.moved || g.frame-g.touched < holdFor {
+		return false
+	}
+	g.dragging = false
+	if g.panel == "" {
+		g.panel = "menu"
+	} else {
+		g.panel = ""
+	}
+	return true
+}
+
+// away reports a gap between ticks so long that the computer must have slept:
+// nobody could have looked after the pet. Round(0) compares wall clocks, as the
+// monotonic one stops during sleep on some systems.
+func away(last, now time.Time) bool { return now.Round(0).Sub(last.Round(0)) > 5*time.Minute }

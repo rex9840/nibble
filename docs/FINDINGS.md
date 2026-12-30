@@ -27,7 +27,7 @@ Can a desktop pet be worth keeping open while you work, instead of a distraction
 | Speak at the end of a session, with free snooze | Yes |
 | Quiet spell after a break | Yes: no requests for 5 minutes |
 | No guilt: no pleading or streaks | Yes |
-| Death is opt-in | Yes: `harsh` is off by default |
+| Death can be turned off | Yes: `can die` is on by default, and only time with Nibble open counts |
 | Reward care clearly | Yes: treat and hearts after a session |
 | Count up, not down | Yes |
 | Plain-timer mode, pet moods off | Yes, under `options` |
