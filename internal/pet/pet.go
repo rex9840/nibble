@@ -57,7 +57,7 @@ type Pet struct {
 func New(generation int, trait string) *Pet {
 	p := &Pet{Food: 80, Happy: 80, Energy: 100, Clean: 100, Health: 100, Generation: generation, Trait: trait}
 	p.headStart()
-	p.note("An egg appeared (generation %d).", generation)
+	p.note("A speckled egg appeared (generation %d).", generation)
 	return p
 }
 

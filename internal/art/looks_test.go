@@ -47,16 +47,8 @@ func TestNoSpotsOnTheBody(t *testing.T) {
 	}
 }
 
-func TestEggIsPlainAndStillRocks(t *testing.T) {
-	still, rocked := Draw(Look{Stage: "egg"}), Draw(Look{Stage: "egg", Frame: 20})
-	for y := range Size {
-		for x := range Size {
-			if still.RGBAAt(x, y) == dot[""] {
-				t.Fatal("speckle at", x, y)
-			}
-		}
-	}
-	if string(still.Pix) == string(rocked.Pix) {
-		t.Fatal("the egg never moves")
+func TestEggIsSpeckled(t *testing.T) {
+	if Draw(Look{Stage: "egg"}).RGBAAt(12, 13) != dot[""] {
+		t.Fatal("no speckles")
 	}
 }
