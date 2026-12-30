@@ -19,10 +19,11 @@ var feelings = map[string]Traits{
 	"play":     {Courage: 3},
 	"won":      {Patience: 2},
 	"pat":      {Trust: 1},
-	"pestered": {Mood: -2, Trust: -1},
+	"pestered": {Mood: -2, Patience: -2, Trust: -1},
 	"dropped":  {Trust: -2, Courage: -1},
 	"focused":  {Patience: 3},
 	"nursed":   {Trust: 2},
+	"rested":   {Mood: 2},             // a nap you gave, slept to the end
 	"left":     {Mood: -2, Trust: -2}, // a need left waiting while you are there
 }
 
@@ -152,4 +153,22 @@ func (p *Pet) nature() string {
 		return "all its own"
 	}
 	return strings.Join(words, ", ")
+}
+
+// Lean is which side of a trait shows: 1, -1, or 0 while it is not yet clear.
+func Lean(v float64) int {
+	switch {
+	case v >= clear:
+		return 1
+	case v <= -clear:
+		return -1
+	}
+	return 0
+}
+
+// Inherit lets a new egg start out trusting if its parent was.
+func (p *Pet) Inherit(parent *Pet) {
+	if Lean(parent.Traits.Trust) > 0 {
+		p.Traits.Trust = 10
+	}
 }

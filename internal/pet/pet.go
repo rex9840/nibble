@@ -35,6 +35,7 @@ type Pet struct {
 	Asleep, Sick, Sulking, Dead          bool
 	Form, Trait                          string // Form is only set in older saves
 	Traits                               Traits
+	Tucked                               bool           // the player put it down for this nap
 	Felt                                 map[string]int // events so far on FeltDay
 	FeltDay                              int
 	Waiting                              float64 // life-seconds a need has gone unmet with you there
@@ -154,11 +155,15 @@ func (p *Pet) tick(s float64, away bool) {
 		if p.Energy >= 100 {
 			p.Asleep = false
 			p.note("Woke up rested.")
+			if p.Tucked {
+				p.Tucked = false
+				p.Feel("rested")
+			}
 		}
 	} else {
 		p.Energy = clamp(p.Energy - 100/16.0*h)
 		if p.Energy <= 0 {
-			p.Asleep = true
+			p.Asleep, p.Tucked = true, false
 			p.note("Fell asleep on the spot.")
 		}
 	}
@@ -269,6 +274,7 @@ func (p *Pet) Do(action string) bool {
 	p.Neglect = 0 // even a refused treat is attention
 	if action == "sleep" {
 		p.Asleep = !p.Asleep
+		p.Tucked = p.Asleep // woken early, the nap does not count
 		return true
 	}
 	if p.Asleep {

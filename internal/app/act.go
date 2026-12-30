@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"nibble/internal/art"
+	"nibble/internal/pet"
 )
 
 const (
@@ -78,6 +79,7 @@ func (g *game) celebrate() bool {
 // pat answers a click on the pet. Too many in a row and it has had enough.
 func (g *game) pat() {
 	g.p.Neglect = 0
+	stranger := g.pattedAt == 0 || g.frame-g.pattedAt > boredAfter // no pat in a while
 	if g.frame-g.pattedAt > 2*60 {
 		g.pats = 0
 	}
@@ -85,13 +87,15 @@ func (g *game) pat() {
 	g.happyUntil = g.frame + 60
 	switch {
 	case g.p.Asleep:
-	case g.pats > 6 && !g.p.NoMoods:
+	case g.pats > 6+3*pet.Lean(g.p.Traits.Mood) && !g.p.NoMoods:
 		g.happyUntil = 0
 		g.p.Feel("pestered")
 		g.perform("pout", "pout", 180)
 		g.tune("pout")
 		return
-	case !g.p.NoSurprises && rand.IntN(25) == 0:
+	case stranger && pet.Lean(g.p.Traits.Trust) < 0 && !g.p.NoMoods: // warms up by the next pat
+		g.perform("no", "no", 90)
+	case !g.p.NoSurprises && rand.IntN(burstOdds(g.p)) == 0:
 		g.perform("pat", "burst", 180)
 	default:
 		g.perform("pat", "pat", 90)
@@ -100,6 +104,14 @@ func (g *game) pat() {
 		g.p.Feel("pat")
 	}
 	g.tune("pat")
+}
+
+// burstOdds: a trusting pet bursts into hearts far more readily.
+func burstOdds(p *pet.Pet) int {
+	if pet.Lean(p.Traits.Trust) > 0 {
+		return 8
+	}
+	return 25
 }
 
 // hat is the one earned, except on Christmas Day.

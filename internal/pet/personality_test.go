@@ -22,7 +22,7 @@ func TestActionsShapeTraits(t *testing.T) {
 		t.Fatal("a snack nobody needed:", p.Traits)
 	}
 	for event, want := range map[string]Traits{
-		"play": {Courage: 3}, "won": {Patience: 2}, "pat": {Trust: 1}, "pestered": {Mood: -2, Trust: -1},
+		"play": {Courage: 3}, "won": {Patience: 2}, "pat": {Trust: 1}, "pestered": {Mood: -2, Patience: -2, Trust: -1},
 		"dropped": {Trust: -2, Courage: -1}, "focused": {Patience: 3}, "nursed": {Trust: 2},
 		"left": {Mood: -2, Trust: -2},
 	} {
@@ -124,5 +124,64 @@ func TestColourAndPatternFollowTraits(t *testing.T) {
 		if colour != c.colour || pattern != c.pattern || c.p.nature() != c.words {
 			t.Errorf("%+v %q: %q %q %q", c.p.Traits, c.p.Form, colour, pattern, c.p.nature())
 		}
+	}
+}
+
+func TestFinishedNapCalms(t *testing.T) {
+	p := grown(1)
+	p.Energy = 20
+	p.Do("sleep")
+	p.Advance(3600, false)
+	if p.Asleep || p.Traits.Mood != 2 {
+		t.Fatal("tucked in and rested:", p.Asleep, p.Traits)
+	}
+	p = grown(1)
+	p.Energy = 0.1 // drops off by itself
+	p.Advance(2*3600, false)
+	woken := grown(1)
+	woken.Energy = 20
+	woken.Do("sleep")
+	woken.Do("sleep")
+	woken.Advance(3600, false)
+	if p.Traits.Mood != 0 || woken.Traits.Mood != 0 {
+		t.Fatal("no nap was given:", p.Traits, woken.Traits)
+	}
+}
+
+func TestPesteringWearsPatience(t *testing.T) {
+	p := grown(1)
+	if p.Feel("pestered"); p.Traits.Patience != -2 {
+		t.Fatal(p.Traits)
+	}
+}
+
+func TestATrustedParentPassesTrustOn(t *testing.T) {
+	old, egg, wary := grown(4), New(2, "tidy"), New(2, "tidy")
+	old.Traits.Trust = 40
+	egg.Inherit(old)
+	old.Traits.Trust = 5
+	wary.Inherit(old)
+	if egg.Traits.Trust != 10 || egg.Traits.Patience != 10 || wary.Traits.Trust != 0 {
+		t.Fatal(egg.Traits, wary.Traits)
+	}
+}
+
+func TestLean(t *testing.T) {
+	if Lean(20) != 1 || Lean(-20) != -1 || Lean(19) != 0 || Lean(-19) != 0 {
+		t.Fatal("wrong side of the line")
+	}
+}
+
+// A focus treat wakes it, so the nap you gave did not finish; the next time it
+// drops off by itself must not count as that nap.
+func TestAnInterruptedNapNeverCounts(t *testing.T) {
+	p := grown(1)
+	p.Energy = 50
+	p.Do("sleep")
+	p.Reward()
+	p.Energy = 0.1
+	p.Advance(2*3600, false)
+	if p.Traits.Mood != 0 {
+		t.Fatal("credited a nap nobody gave:", p.Traits.Mood)
 	}
 }

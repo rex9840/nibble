@@ -92,6 +92,8 @@ A pet lives about 7 real days: egg, baby, child, teen, adult, elder.
 
 What you do day to day slowly shapes its courage, mood, patience and trust; the diary notes a clear change, such as "Getting braver." Time you spend away or focusing never counts against you.
 
+A clear trait also changes what it does. A bold pet walks further to ask `play?` and a shy one stays put. A restless one asks sooner and a patient one later. A calm one takes more pats before it pouts and a fussy one fewer. A trusting one bursts into hearts more often, and a wary one flinches at the first pat.
+
 Every hatchling has two little horns. A grown pet's body shows who it became: the colour is its strongest trait and the pattern its next one. Courage is honey yellow with a diamond, calm is teal with a crescent, patience is sage with three dots, trust is lavender with a heart. The colour starts to show in the teen.
 
 ## Make your own creature

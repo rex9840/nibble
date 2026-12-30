@@ -253,6 +253,7 @@ func (g *game) act(item string) {
 		g.offer, g.popDay = "", ""
 		g.p.Mute, g.p.NoMoods, g.p.Gentle, g.p.Plain, g.p.NoHat = old.Mute, old.NoMoods, old.Gentle, old.Plain, old.NoHat
 		g.p.NoSurprises, g.p.Seen, g.p.Big = old.NoSurprises, old.Seen, old.Big
+		g.p.Inherit(old)
 	default:
 		do := item
 		switch item {
@@ -523,12 +524,12 @@ func (g *game) Update() error {
 				g.tune("dizzy")
 			}
 		}
-	case g.asking() && g.frame-g.askStart < stepFor: // along the floor only
+	case g.asking() && g.frame-g.askStart < g.steps(): // along the floor only
 		g.fall = 0
 		g.action, g.actionEnd = "walk", g.frame+1
 		ebiten.SetWindowPosition(stepToward(wx, wx+g.zoom(x), g.zoom(g.w), mw), wy)
-	case g.asking() && g.frame-g.askStart == stepFor:
-		g.perform("pat", "pat", askFor-stepFor)
+	case g.asking() && g.frame-g.askStart == g.steps():
+		g.perform("pat", "pat", askFor-g.steps())
 	case g.strolling() && !g.asking() && g.frame%3 == 0:
 		g.fall = 0
 		if wx <= 0 {
